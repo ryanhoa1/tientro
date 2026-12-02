@@ -19,7 +19,7 @@
   --bg:#edf1ef; --surface:#ffffff; --surface2:#f5f8f6; --ink:#10201b; --muted:#566660; --line:#d6dfdb; --line2:#b9c6c0;
   --accent:#0a6c5a; --accent-ink:#ffffff; --accent-soft:#d9efe8;
   --elec:#a86300; --elec-soft:#fbeed2; --water:#17679e; --water-soft:#dcedf8;
-  --ok:#1b7f46; --ok-soft:#dcf2e4; --warn:#9a5b00; --warn-soft:#fbedcf; --bad:#b3321f; --bad-soft:#fbe2dc;
+  --stu:#5b3fc4; --stu-soft:#ece7fb; --ok:#1b7f46; --ok-soft:#dcf2e4; --warn:#9a5b00; --warn-soft:#fbedcf; --bad:#b3321f; --bad-soft:#fbe2dc;
   --dial:#14231e; --dial-ink:#c9f7e7; --shadow:0 1px 2px rgba(16,32,27,.06),0 4px 14px rgba(16,32,27,.06);
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:light;
@@ -28,13 +28,13 @@
   --bg:#0d1512; --surface:#15201c; --surface2:#1a2823; --ink:#e6f0ec; --muted:#95a7a0; --line:#263731; --line2:#38504a;
   --accent:#3fcfb1; --accent-ink:#04231c; --accent-soft:#12372e;
   --elec:#f0b04a; --elec-soft:#3a2c10; --water:#64b5ee; --water-soft:#11304a;
-  --ok:#5fd08b; --ok-soft:#123826; --warn:#f0b04a; --warn-soft:#3a2c10; --bad:#ff8c78; --bad-soft:#47211b;
+  --stu:#b9a6ff; --stu-soft:#2a2150; --ok:#5fd08b; --ok-soft:#123826; --warn:#f0b04a; --warn-soft:#3a2c10; --bad:#ff8c78; --bad-soft:#47211b;
   --dial:#0a1411; --dial-ink:#b9f3de; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.35); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1512; --surface:#15201c; --surface2:#1a2823; --ink:#e6f0ec; --muted:#95a7a0; --line:#263731; --line2:#38504a;
   --accent:#3fcfb1; --accent-ink:#04231c; --accent-soft:#12372e;
   --elec:#f0b04a; --elec-soft:#3a2c10; --water:#64b5ee; --water-soft:#11304a;
-  --ok:#5fd08b; --ok-soft:#123826; --warn:#f0b04a; --warn-soft:#3a2c10; --bad:#ff8c78; --bad-soft:#47211b;
+  --stu:#b9a6ff; --stu-soft:#2a2150; --ok:#5fd08b; --ok-soft:#123826; --warn:#f0b04a; --warn-soft:#3a2c10; --bad:#ff8c78; --bad-soft:#47211b;
   --dial:#0a1411; --dial-ink:#b9f3de; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.35); color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -104,7 +104,13 @@ button.kpilink:active{transform:scale(.985)}
 button.kpilink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button.kpilink .l::after{content:'›';margin-left:auto;font-size:18px;line-height:1;opacity:.55}
 .kpi .dl{font-size:11.5px;font-weight:600}.kpi .dl.up{color:var(--ok,#0a6c5a)}.kpi .dl.dn{color:var(--bad,#b3261e)}.kpi .dl.flat{color:var(--muted)}
-.seg.tabs{margin-bottom:12px}.bar.sm{height:6px}
+.seg.tabs{margin-bottom:12px}
+.chip.stu{background:var(--stu-soft);color:var(--stu);border-color:transparent;font-weight:600}
+.tw.ppl tr.stu>td{background:var(--stu-soft)}.tw.ppl tr.stu>td:first-child{box-shadow:inset 4px 0 0 var(--stu)}
+.stuline{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;margin-left:4px}
+.memrow .stubox{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:9px;background:var(--stu-soft)}
+.memrow .stubox label{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--stu)}
+.memrow .stubox input[type=text]{flex:1 1 180px;min-width:0}.bar.sm{height:6px}
 .fnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:2px 0 8px}
 .bar{height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:6px}
 .bar>i{display:block;height:100%;background:var(--accent)}
@@ -348,6 +354,7 @@ svg.chart .b1{fill:var(--line2)}svg.chart .b2{fill:var(--accent)}
   .pm-name{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
   .pm-rep{display:block;font-size:11px;font-weight:500;color:var(--accent);margin-top:1px}
   .pm-sub{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
+  .pm-row.stu{background:var(--stu-soft);box-shadow:inset 4px 0 0 var(--stu)}.pm-stu{display:block;font-size:12px;font-weight:600;color:var(--stu);margin-top:1px}
   .pm-st{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 }
 .sentbox{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
@@ -777,7 +784,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.25.1 · Nút + thêm người, biển số xe</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.26 · Đánh dấu học sinh, lọc dưới 18 tuổi</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -1273,8 +1280,16 @@ function monthsSince(d){if(!d)return '';const a=new Date(d+'T00:00:00'),b=new Da
 /* ---------- Người ở, tạm trú / tạm vắng ---------- */
 const RES_WARN=()=>DB.settings.resWarnDays||30;
 const dLeft=iso=>Math.round((new Date(iso+'T00:00:00')-new Date(todayISO()+'T00:00:00'))/864e5);
+function ageOf(dob){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(dob||'');if(!m)return null;const t=new Date(),y=+m[1],mo=+m[2],d=+m[3];let a=t.getFullYear()-y;if(t.getMonth()+1<mo||(t.getMonth()+1===mo&&t.getDate()<d))a--;return a<0?null:a}
+const isMinor=p=>{const a=ageOf(p.dob);return a!=null&&a<18};
+const isStu=p=>!!p.student;
+const stuTxt=p=>[p.school||''].filter(Boolean).join(' ');
+function stuChips(p){const a=ageOf(p.dob);let h='';
+  if(isStu(p))h+=chip('stu','Học sinh'+(p.school?' · '+p.school:''));
+  if(a!=null&&a<18)h+=chip(isStu(p)?'stu':'warn',a+' tuổi'+(isStu(p)?'':' · dưới 18'));
+  return h}
 function peopleOf(r){
-  const t=r.tenant||{},mk=(x,rep,i)=>({rep,i,name:x.name||'',idNo:x.idNo||'',tt1:x.tt1||'',tt2:x.tt2||'',tv1:x.tv1||'',tv2:x.tv2||'',dob:x.dob||'',sex:x.sex||'',hk:x.hk||'',hkOwner:x.hkOwner||'',group:x.group||'',ttPlace:x.ttPlace||'',phone:x.phone||'',plate:x.plate||'',note:rep?'':(x.note||'')});
+  const t=r.tenant||{},mk=(x,rep,i)=>({rep,i,name:x.name||'',idNo:x.idNo||'',tt1:x.tt1||'',tt2:x.tt2||'',tv1:x.tv1||'',tv2:x.tv2||'',dob:x.dob||'',sex:x.sex||'',hk:x.hk||'',hkOwner:x.hkOwner||'',group:x.group||'',ttPlace:x.ttPlace||'',phone:x.phone||'',plate:x.plate||'',student:!!x.student,school:x.school||'',note:rep?'':(x.note||'')});
   const list=[];if(t.name||t.idNo||t.tt1||t.tt2||t.tv1||t.tv2)list.push(mk(t,true,-1));
   (r.members||[]).forEach((x,i)=>list.push(mk(x,false,i)));return list;
 }
@@ -1308,32 +1323,32 @@ function pplData(){
   const f=UI.peopleFilter||'all',q=normTxt(UI.peopleQ||''),so=UI.peopleSort||'room';
   const all=[];DB.rooms.filter(r=>r.status==='occupied').forEach(r=>peopleOf(r).forEach(p=>all.push({r,p,tt:resTT(p),tv:resTV(p)})));
   const bad=x=>(x.tt.lv==='bad'||x.tt.lv==='warn')||(x.tv&&(x.tv.lv==='bad'||x.tv.lv==='warn'));
-  let list=all.filter(x=>(f==='alert'?bad(x):f==='none'?x.tt.lv==='none':true)&&(!q||normTxt([x.r.id,x.p.name,x.p.idNo,x.p.phone,x.p.plate].join(' ')).includes(q)));
+  let list=all.filter(x=>(f==='alert'?bad(x):f==='none'?x.tt.lv==='none':f==='stu18'?(isStu(x.p)&&isMinor(x.p)):f==='minor'?isMinor(x.p):true)&&(!q||normTxt([x.r.id,x.p.name,x.p.idNo,x.p.phone,x.p.plate,x.p.school].join(' ')).includes(q)));
   if(so==='expiry'){const k=x=>x.tt.d==null?1e9:x.tt.d;list=list.slice().sort((a,b)=>k(a)-k(b))}
   return {f,so,all,list,bad};
 }
 function pplRowsHTML(list){
-  return list.map(({r,p,tt,tv})=>`<tr><td class="l"><b class="mono">${esc(r.id)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}${(p.dob||p.sex||p.hk)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex,p.hk?'HKTT: '+p.hk:''].filter(Boolean).join(' · '))}</div>`:''}${(p.hkOwner||p.group||p.ttPlace||p.phone)?`<div class="muted sm" title="${esc(p.ttPlace?'Đăng ký tạm trú tại: '+p.ttPlace:'')}">${esc([p.hkOwner?'Chủ hộ HKTT: '+p.hkOwner:'',p.group?'Nhóm ở trọ: '+p.group:'',p.phone?'ĐT: '+p.phone:''].filter(Boolean).join(' · '))}</div>`:''}</td>
+  return list.map(({r,p,tt,tv})=>`<tr${isStu(p)?' class="stu"':''}><td class="l"><b class="mono">${esc(r.id)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}<span class="stuline">${stuChips(p)}</span>${(p.dob||p.sex||p.hk)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex,p.hk?'HKTT: '+p.hk:''].filter(Boolean).join(' · '))}</div>`:''}${(p.hkOwner||p.group||p.ttPlace||p.phone)?`<div class="muted sm" title="${esc(p.ttPlace?'Đăng ký tạm trú tại: '+p.ttPlace:'')}">${esc([p.hkOwner?'Chủ hộ HKTT: '+p.hkOwner:'',p.group?'Nhóm ở trọ: '+p.group:'',p.phone?'ĐT: '+p.phone:''].filter(Boolean).join(' · '))}</div>`:''}</td>
     <td class="num">${esc(p.idNo)||'–'}</td><td class="mono">${esc(p.plate)||'–'}</td><td>${p.rep?fmtDate(r.tenant.moveIn)||'–':'<span class="muted">–</span>'}</td><td class="num">${p.rep&&r.tenant.deposit?money(r.tenant.deposit):'<span class="muted">–</span>'}</td>
     <td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l">${lvChip(tt)}</td>
     <td>${p.tv1||p.tv2?`${fmtDate(p.tv1)||'…'} → ${fmtDate(p.tv2)||'…'}`:'–'}</td><td class="l">${lvChip(tv)}</td>
     <td style="white-space:nowrap"><button class="btn sm ghost" data-act="memquick" data-room="${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}</button><button class="btn sm ghost" data-act="roomedit" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button></td></tr>`).join('')||'<tr><td class="l muted" colspan="11">Không có ai phù hợp.</td></tr>';
 }
 function pplMobHTML(list,byRoom){
-  const row=({r,p,tt,tv},showId)=>`<div class="pm-row" data-act="roomedit" data-room="${esc(r.id)}" role="button" tabindex="0" aria-label="Sửa phòng ${esc(r.id)}">${showId?`<b class="pm-rid mono">${esc(r.id)}</b>`:''}<div class="pm-name">${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}${p.rep?'<span class="pm-rep">Đại diện</span>':''}${p.tt2?`<span class="pm-sub">Hạn tạm trú ${esc(fmtDate(p.tt2))}</span>`:''}${p.plate?`<span class="pm-sub">Biển số ${esc(p.plate)}</span>`:''}</div><div class="pm-st">${lvChip(tt)}${tv?lvChip(tv):''}</div></div>`;
+  const row=({r,p,tt,tv},showId)=>`<div class="pm-row${isStu(p)?' stu':''}" data-act="roomedit" data-room="${esc(r.id)}" role="button" tabindex="0" aria-label="Sửa phòng ${esc(r.id)}">${showId?`<b class="pm-rid mono">${esc(r.id)}</b>`:''}<div class="pm-name">${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}${p.rep?'<span class="pm-rep">Đại diện</span>':''}${(isStu(p)||isMinor(p))?`<span class="pm-stu" style="${isStu(p)?'':'color:var(--warn)'}">${esc((isStu(p)?'Học sinh'+(p.school?' · '+p.school:''):'Dưới 18 tuổi')+(ageOf(p.dob)!=null&&isStu(p)?' · '+ageOf(p.dob)+' tuổi':ageOf(p.dob)!=null?' · '+ageOf(p.dob)+' tuổi':''))}</span>`:''}${p.tt2?`<span class="pm-sub">Hạn tạm trú ${esc(fmtDate(p.tt2))}</span>`:''}${p.plate?`<span class="pm-sub">Biển số ${esc(p.plate)}</span>`:''}</div><div class="pm-st">${lvChip(tt)}${tv?lvChip(tv):''}</div></div>`;
   if(!list.length)return '<p class="muted sm">Không có ai phù hợp.</p>';
   if(!byRoom)return `<div class="pm-room pm-flat"><div class="pm-list">${list.map(x=>row(x,true)).join('')}</div></div>`;
   const grp=[];list.forEach(x=>{const g=grp[grp.length-1];if(g&&g.r.id===x.r.id)g.items.push(x);else grp.push({r:x.r,items:[x]})});
   return grp.map(g=>`<div class="pm-room"><div class="pm-id mono">${esc(g.r.id)}</div><div class="pm-list">${g.items.map(x=>row(x,false)).join('')}</div></div>`).join('');
 }
-function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.tt.lv==='none').length;return `${d.all.length} người ở · ${n} cần chú ý · ${nn} chưa nhập hạn tạm trú · cảnh báo trước ${RES_WARN()} ngày`+(d.list.length!==d.all.length?` · đang hiện ${d.list.length}`:'')}
+function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.tt.lv==='none').length,ns=d.all.filter(x=>isStu(x.p)&&isMinor(x.p)).length,nm=d.all.filter(x=>isMinor(x.p)).length;return `${d.all.length} người ở · ${n} cần chú ý · ${nn} chưa nhập hạn tạm trú · ${ns} học sinh dưới 18 · ${nm} dưới 18 tuổi · cảnh báo trước ${RES_WARN()} ngày`+(d.list.length!==d.all.length?` · đang hiện ${d.list.length}`:'')}
 function vPeople(){
   const d=pplData(),{f,so,list}=d,nDup=findDupGroups().length;
   return `<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
     <button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
   <div class="tools ppl-bar"><input type="search" id="pplQ" placeholder="Tìm phòng, tên, CCCD, SĐT, biển số xe" value="${esc(UI.peopleQ||'')}" aria-label="Tìm người ở" class="grow">
     <select data-change="peoplesort" aria-label="Sắp xếp" style="width:auto"><option value="room" ${so==='room'?'selected':''}>Xếp theo phòng</option><option value="expiry" ${so==='expiry'?'selected':''}>Hết hạn trước</option></select>
-    <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
+    <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú'],['stu18','Học sinh <18 ('+d.all.filter(x=>isStu(x.p)&&isMinor(x.p)).length+')'],['minor','Dưới 18 tuổi ('+d.all.filter(x=>isMinor(x.p)).length+')']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
   <div class="ppl-m" id="pplMob">${pplMobHTML(list,so==='room')}</div>
   <div class="tw fit ppl"><table><thead><tr><th class="l">Phòng</th><th class="l">Họ và tên</th><th>CMND/CCCD</th><th>Biển số xe</th><th>Ngày thuê</th><th>Tiền cọc</th><th>Tạm trú (từ → đến)</th><th class="l">Tình trạng</th><th>Tạm vắng (từ → đến)</th><th class="l">Tình trạng</th><th></th></tr></thead>
   <tbody id="pplRows">${pplRowsHTML(list)}</tbody></table></div>
@@ -1344,6 +1359,7 @@ const memRowHTML=m=>`<div class="memrow"><label class="f">Họ và tên<input ty
   <label class="f">Tạm vắng từ<input type="date" class="m-tv1" value="${m.tv1||''}"></label><label class="f">Tạm vắng đến<input type="date" class="m-tv2" value="${m.tv2||''}"></label>
   <label class="f">Ngày sinh<input type="date" class="m-dob" value="${m.dob||''}"></label><label class="f">Giới tính<select class="m-sex"><option value=""></option>${['Nam','Nữ'].map(x=>`<option ${m.sex===x?'selected':''}>${x}</option>`).join('')}</select></label>
   <label class="f" style="grid-column:1/-1">Thường trú (HKTT)<input type="text" class="m-hk" value="${esc(m.hk||'')}"></label><label class="f">Chủ hộ (HKTT)<input type="text" class="m-hko" value="${esc(m.hkOwner||'')}"></label><label class="f">Nhóm / hộ ở trọ<input type="text" class="m-grp" value="${esc(m.group||'')}"></label><label class="f">Số điện thoại<input type="text" class="m-ph" inputmode="tel" value="${esc(m.phone||'')}"></label><label class="f">Biển số xe<input type="text" class="m-plate" autocapitalize="characters" placeholder="vd: 59X1-123.45" value="${esc(m.plate||'')}"></label><label class="f">Nơi đăng ký tạm trú<input type="text" class="m-tpl" value="${esc(m.ttPlace||'')}"></label><label class="f" style="grid-column:1/-1">Ghi chú<input type="text" class="m-note" value="${esc(m.note||'')}"></label>
+  <div class="stubox"><label><input type="checkbox" class="m-stu" ${m.student?'checked':''}>Đang là học sinh</label><input type="text" class="m-school" placeholder="Trường / lớp (vd: THCS Nguyễn Du, lớp 8A)" value="${esc(m.school||'')}" aria-label="Trường / lớp"></div>
   <button class="btn sm danger memdel" type="button" data-act="memdel">${icon('trash',14)}Xóa người này</button></div>`;
 function roomResLine(r){
   const ms=(r.members||[]).filter(x=>x.name),al=resAlerts().filter(a=>a.r.id===r.id);
@@ -1442,7 +1458,7 @@ function applyPeoplePlan(plan,opt){
   });
 }
 /* ---------- Gộp người trùng (cùng phòng) ---------- */
-const MERGE_F=['name','idNo','dob','sex','hk','hkOwner','group','ttPlace','phone','plate','tt1','tt2','tv1','tv2','note'];
+const MERGE_F=['name','idNo','dob','sex','hk','hkOwner','group','ttPlace','phone','plate','school','tt1','tt2','tv1','tv2','note'];
 function findDupGroups(){
   const groups=[];
   DB.rooms.filter(r=>r.status==='occupied').forEach(room=>{
@@ -1464,7 +1480,7 @@ function mergeDupGroups(gs){
   gs.forEach(({room,people})=>{
     const keep=people.find(p=>p.rep)||people[0],get=p=>p.rep?room.tenant:room.members[p.i],K=get(keep);
     people.filter(p=>p!==keep).forEach(p=>{
-      const o=get(p);MERGE_F.forEach(f=>{if(!K[f]&&o[f])K[f]=o[f]});
+      const o=get(p);MERGE_F.forEach(f=>{if(!K[f]&&o[f])K[f]=o[f]});if(!K.student&&o.student)K.student=true;
       if(!p.rep){(del.get(room)||del.set(room,new Set()).get(room)).add(p.i)}n++;
     });
   });
@@ -1728,7 +1744,7 @@ function roomModal(id){
     <label class="f">Tạm trú từ<input id="ttf" type="date" value="${t.tt1||''}"></label><label class="f">Tạm trú đến (hạn)<input id="ttt" type="date" value="${t.tt2||''}"></label>
     <label class="f">Tạm vắng từ<input id="tvf" type="date" value="${t.tv1||''}"></label><label class="f">Tạm vắng đến<input id="tvt" type="date" value="${t.tv2||''}"></label>
     <label class="f">Ngày sinh<input id="tdob" type="date" value="${t.dob||''}"></label><label class="f">Giới tính<select id="tsex"><option value=""></option>${['Nam','Nữ'].map(x=>`<option ${t.sex===x?'selected':''}>${x}</option>`).join('')}</select></label>
-    <label class="f full">Thường trú (HKTT)<input id="thk" type="text" value="${esc(t.hk||'')}"></label><label class="f">Chủ hộ (HKTT)<input id="thko" type="text" value="${esc(t.hkOwner||'')}"></label><label class="f">Nhóm / hộ ở trọ<input id="tgrp" type="text" value="${esc(t.group||'')}"></label><label class="f full">Nơi đăng ký tạm trú<input id="ttpl" type="text" value="${esc(t.ttPlace||'')}"></label>
+    <label class="f full">Thường trú (HKTT)<input id="thk" type="text" value="${esc(t.hk||'')}"></label><label class="f">Chủ hộ (HKTT)<input id="thko" type="text" value="${esc(t.hkOwner||'')}"></label><label class="f">Nhóm / hộ ở trọ<input id="tgrp" type="text" value="${esc(t.group||'')}"></label><label class="f full">Nơi đăng ký tạm trú<input id="ttpl" type="text" value="${esc(t.ttPlace||'')}"></label><label class="f"><span>Đang là học sinh</span><select id="tstu"><option value="0">Không</option><option value="1" ${t.student?'selected':''}>Có</option></select></label><label class="f">Trường / lớp<input id="tschool" type="text" value="${esc(t.school||'')}"></label>
     <div class="full" style="margin-top:4px"><div class="row sp"><b>Người ở cùng phòng</b><button class="btn sm" type="button" data-act="memadd">${icon('plus',14)}Thêm người</button></div>
       <div class="muted sm">Khách đứng tên ở trên là đại diện phòng. Thêm 2–3 người còn lại (nếu phòng có 3–4 người) kèm CCCD và hạn tạm trú.</div><div id="memRows">${(r.members||[]).map(memRowHTML).join('')}</div></div></div>
     <p class="muted sm" style="margin:0">Giá mặc định áp dụng từ tháng tạo sau. Tháng đang mở sửa riêng ở nút Chi tiết trong Nhập số.</p>`,
@@ -3065,8 +3081,8 @@ function saveRoom(oldId){
   const g=i=>parseInt0($('#'+i).value)||0;
   const r=isNew?{id,tenant:{}}:roomById(id);
   Object.assign(r,{type:$('#rtype').value,rentMode:$('#rmode').value,base:g('rbase'),fixed:g('rfixed'),trash:g('rtrash'),anqp:g('ranqp'),internet:g('rnet'),cable:g('rcable'),occupants:Math.max(0,g('rocc')),status:$('#rstatus').value});
-  r.tenant=Object.assign({},r.tenant,{name:$('#tname').value.trim(),phone:$('#tphone').value.trim(),idNo:$('#tid').value.trim(),moveIn:$('#tdate').value,deposit:g('tdep'),note:$('#tnote').value.trim(),tt1:$('#ttf').value,tt2:$('#ttt').value,tv1:$('#tvf').value,tv2:$('#tvt').value,dob:$('#tdob').value,sex:$('#tsex').value,hk:$('#thk').value.trim(),hkOwner:$('#thko').value.trim(),group:$('#tgrp').value.trim(),ttPlace:$('#ttpl').value.trim(),plate:$('#tplate').value.trim().toUpperCase()});
-  r.members=$$('#memRows .memrow').map(row=>({name:$('.m-name',row).value.trim(),idNo:$('.m-id',row).value.trim(),tt1:$('.m-tt1',row).value,tt2:$('.m-tt2',row).value,tv1:$('.m-tv1',row).value,tv2:$('.m-tv2',row).value,dob:$('.m-dob',row).value,sex:$('.m-sex',row).value,hk:$('.m-hk',row).value.trim(),hkOwner:$('.m-hko',row).value.trim(),group:$('.m-grp',row).value.trim(),phone:$('.m-ph',row).value.trim(),ttPlace:$('.m-tpl',row).value.trim(),plate:$('.m-plate',row).value.trim().toUpperCase(),note:$('.m-note',row).value.trim()})).filter(x=>x.name||x.idNo||x.tt1||x.tt2||x.tv1||x.tv2);
+  r.tenant=Object.assign({},r.tenant,{name:$('#tname').value.trim(),phone:$('#tphone').value.trim(),idNo:$('#tid').value.trim(),moveIn:$('#tdate').value,deposit:g('tdep'),note:$('#tnote').value.trim(),tt1:$('#ttf').value,tt2:$('#ttt').value,tv1:$('#tvf').value,tv2:$('#tvt').value,dob:$('#tdob').value,sex:$('#tsex').value,hk:$('#thk').value.trim(),hkOwner:$('#thko').value.trim(),group:$('#tgrp').value.trim(),ttPlace:$('#ttpl').value.trim(),plate:$('#tplate').value.trim().toUpperCase(),student:$('#tstu').value==='1',school:$('#tschool').value.trim()});
+  r.members=$$('#memRows .memrow').map(row=>({name:$('.m-name',row).value.trim(),idNo:$('.m-id',row).value.trim(),tt1:$('.m-tt1',row).value,tt2:$('.m-tt2',row).value,tv1:$('.m-tv1',row).value,tv2:$('.m-tv2',row).value,dob:$('.m-dob',row).value,sex:$('.m-sex',row).value,hk:$('.m-hk',row).value.trim(),hkOwner:$('.m-hko',row).value.trim(),group:$('.m-grp',row).value.trim(),phone:$('.m-ph',row).value.trim(),ttPlace:$('.m-tpl',row).value.trim(),plate:$('.m-plate',row).value.trim().toUpperCase(),note:$('.m-note',row).value.trim(),student:$('.m-stu',row).checked,school:$('.m-school',row).value.trim()})).filter(x=>x.name||x.idNo||x.tt1||x.tt2||x.tv1||x.tv2);
   const nPeople=1+r.members.length;
   if(isNew)DB.rooms.push(r);sortRooms();syncRecs(UI.month);save();closeModal(true);render();toast(isNew?'Đã thêm phòng '+id:'Đã lưu phòng '+id);
   if(r.members.length&&nPeople!==r.occupants)setTimeout(()=>toast(`Lưu ý: danh sách ghi ${nPeople} người nhưng “Số người ở mặc định” là ${r.occupants}. Chỉnh nếu cần tính phụ thu.`),600);
