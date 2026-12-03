@@ -785,7 +785,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.28 · Nhập nợ tháng trước</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.29 · SĐT và thư chúc mừng</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -1349,34 +1349,34 @@ function pplData(){
   const f=UI.peopleFilter||'all',q=normTxt(UI.peopleQ||''),so=UI.peopleSort||'room';
   const all=[];DB.rooms.filter(r=>r.status==='occupied').forEach(r=>peopleOf(r).forEach(p=>all.push({r,p,tt:resTT(p),tv:resTV(p)})));
   const bad=x=>(x.tt.lv==='bad'||x.tt.lv==='warn')||(x.tv&&(x.tv.lv==='bad'||x.tv.lv==='warn'));
-  let list=all.filter(x=>(f==='alert'?bad(x):f==='none'?x.tt.lv==='none':f==='stu18'?(isStu(x.p)&&isMinor(x.p)):f==='minor'?isMinor(x.p):true)&&(!q||normTxt([x.r.id,x.p.name,x.p.idNo,x.p.phone,x.p.plate,x.p.school].join(' ')).includes(q)));
+  let list=all.filter(x=>(f==='alert'?bad(x):f==='none'?x.tt.lv==='none':f==='stu18'?(isStu(x.p)&&isMinor(x.p)):f==='minor'?isMinor(x.p):f==='nophone'?!phoneDigits(x.p.phone):true)&&(!q||normTxt([x.r.id,x.p.name,x.p.idNo,x.p.phone,x.p.plate,x.p.school].join(' ')).includes(q)));
   if(so==='expiry'){const k=x=>x.tt.d==null?1e9:x.tt.d;list=list.slice().sort((a,b)=>k(a)-k(b))}
   return {f,so,all,list,bad};
 }
 function pplRowsHTML(list){
-  return list.map(({r,p,tt,tv})=>`<tr${isStu(p)?' class="stu"':''}><td class="l"><b class="mono">${esc(r.id)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}<span class="stuline">${stuChips(p)}</span>${(p.dob||p.sex||p.hk)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex,p.hk?'HKTT: '+p.hk:''].filter(Boolean).join(' · '))}</div>`:''}${(p.hkOwner||p.group||p.ttPlace||p.phone)?`<div class="muted sm" title="${esc(p.ttPlace?'Đăng ký tạm trú tại: '+p.ttPlace:'')}">${esc([p.hkOwner?'Chủ hộ HKTT: '+p.hkOwner:'',p.group?'Nhóm ở trọ: '+p.group:'',p.phone?'ĐT: '+p.phone:''].filter(Boolean).join(' · '))}</div>`:''}</td>
-    <td class="num">${esc(p.idNo)||'–'}</td><td class="mono">${esc(p.plate)||'–'}</td><td>${p.rep?fmtDate(r.tenant.moveIn)||'–':'<span class="muted">–</span>'}</td><td class="num">${p.rep&&r.tenant.deposit?money(r.tenant.deposit):'<span class="muted">–</span>'}</td>
+  return list.map(({r,p,tt,tv})=>`<tr${isStu(p)?' class="stu"':''}><td class="l"><b class="mono">${esc(r.id)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}<span class="stuline">${stuChips(p)}</span>${(p.dob||p.sex||p.hk)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex,p.hk?'HKTT: '+p.hk:''].filter(Boolean).join(' · '))}</div>`:''}${(p.hkOwner||p.group||p.ttPlace)?`<div class="muted sm" title="${esc(p.ttPlace?'Đăng ký tạm trú tại: '+p.ttPlace:'')}">${esc([p.hkOwner?'Chủ hộ HKTT: '+p.hkOwner:'',p.group?'Nhóm ở trọ: '+p.group:''].filter(Boolean).join(' · '))}</div>`:''}</td>
+    <td class="l" style="white-space:nowrap">${phoneCell(p.phone)}</td><td class="num">${esc(p.idNo)||'–'}</td><td class="mono">${esc(p.plate)||'–'}</td><td>${p.rep?fmtDate(r.tenant.moveIn)||'–':'<span class="muted">–</span>'}</td><td class="num">${p.rep&&r.tenant.deposit?money(r.tenant.deposit):'<span class="muted">–</span>'}</td>
     <td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l">${lvChip(tt)}</td>
     <td>${p.tv1||p.tv2?`${fmtDate(p.tv1)||'…'} → ${fmtDate(p.tv2)||'…'}`:'–'}</td><td class="l">${lvChip(tv)}</td>
-    <td style="white-space:nowrap"><button class="btn sm ghost" data-act="memquick" data-room="${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}</button><button class="btn sm ghost" data-act="roomedit" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button></td></tr>`).join('')||'<tr><td class="l muted" colspan="11">Không có ai phù hợp.</td></tr>';
+    <td style="white-space:nowrap"><button class="btn sm ghost" data-act="memquick" data-room="${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}</button><button class="btn sm ghost" data-act="roomedit" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button></td></tr>`).join('')||'<tr><td class="l muted" colspan="12">Không có ai phù hợp.</td></tr>';
 }
 function pplMobHTML(list,byRoom){
-  const row=({r,p,tt,tv},showId)=>`<div class="pm-row${isStu(p)?' stu':''}" data-act="roomedit" data-room="${esc(r.id)}" role="button" tabindex="0" aria-label="Sửa phòng ${esc(r.id)}">${showId?`<b class="pm-rid mono">${esc(r.id)}</b>`:''}<div class="pm-name">${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}${p.rep?'<span class="pm-rep">Đại diện</span>':''}${(isStu(p)||isMinor(p))?`<span class="pm-stu" style="${isStu(p)?'':'color:var(--warn)'}">${esc((isStu(p)?'Học sinh'+(p.school?' · '+p.school:''):'Dưới 18 tuổi')+(ageOf(p.dob)!=null&&isStu(p)?' · '+ageOf(p.dob)+' tuổi':ageOf(p.dob)!=null?' · '+ageOf(p.dob)+' tuổi':''))}</span>`:''}${p.tt2?`<span class="pm-sub">Hạn tạm trú ${esc(fmtDate(p.tt2))}</span>`:''}${p.plate?`<span class="pm-sub">Biển số ${esc(p.plate)}</span>`:''}</div><div class="pm-st">${lvChip(tt)}${tv?lvChip(tv):''}</div></div>`;
+  const row=({r,p,tt,tv},showId)=>`<div class="pm-row${isStu(p)?' stu':''}" data-act="roomedit" data-room="${esc(r.id)}" role="button" tabindex="0" aria-label="Sửa phòng ${esc(r.id)}">${showId?`<b class="pm-rid mono">${esc(r.id)}</b>`:''}<div class="pm-name">${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}${p.rep?'<span class="pm-rep">Đại diện</span>':''}${(isStu(p)||isMinor(p))?`<span class="pm-stu" style="${isStu(p)?'':'color:var(--warn)'}">${esc((isStu(p)?'Học sinh'+(p.school?' · '+p.school:''):'Dưới 18 tuổi')+(ageOf(p.dob)!=null&&isStu(p)?' · '+ageOf(p.dob)+' tuổi':ageOf(p.dob)!=null?' · '+ageOf(p.dob)+' tuổi':''))}</span>`:''}${p.tt2?`<span class="pm-sub">Hạn tạm trú ${esc(fmtDate(p.tt2))}</span>`:''}${p.plate?`<span class="pm-sub">Biển số ${esc(p.plate)}</span>`:''}<span class="pm-sub">${p.phone?'ĐT '+esc(p.phone):'<i>Chưa có SĐT</i>'}</span></div><div class="pm-st">${lvChip(tt)}${tv?lvChip(tv):''}</div></div>`;
   if(!list.length)return '<p class="muted sm">Không có ai phù hợp.</p>';
   if(!byRoom)return `<div class="pm-room pm-flat"><div class="pm-list">${list.map(x=>row(x,true)).join('')}</div></div>`;
   const grp=[];list.forEach(x=>{const g=grp[grp.length-1];if(g&&g.r.id===x.r.id)g.items.push(x);else grp.push({r:x.r,items:[x]})});
   return grp.map(g=>`<div class="pm-room"><div class="pm-id mono">${esc(g.r.id)}</div><div class="pm-list">${g.items.map(x=>row(x,false)).join('')}</div></div>`).join('');
 }
-function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.tt.lv==='none').length,ns=d.all.filter(x=>isStu(x.p)&&isMinor(x.p)).length,nm=d.all.filter(x=>isMinor(x.p)).length;return `${d.all.length} người ở · ${n} cần chú ý · ${nn} chưa nhập hạn tạm trú · ${nm} dưới 18 tuổi · cảnh báo trước ${RES_WARN()} ngày`+(d.list.length!==d.all.length?` · đang hiện ${d.list.length}`:'')}
+function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.tt.lv==='none').length,ns=d.all.filter(x=>isStu(x.p)&&isMinor(x.p)).length,nm=d.all.filter(x=>isMinor(x.p)).length;return `${d.all.length} người ở · ${n} cần chú ý · ${nn} chưa nhập hạn tạm trú · ${nm} dưới 18 tuổi · ${d.all.filter(x=>!phoneDigits(x.p.phone)).length} chưa có SĐT · cảnh báo trước ${RES_WARN()} ngày`+(d.list.length!==d.all.length?` · đang hiện ${d.list.length}`:'')}
 function vPeople(){
   const d=pplData(),{f,so,list}=d,nDup=findDupGroups().length;
   return `<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
-    <button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
+    <button class="btn primary" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
   <div class="tools ppl-bar"><input type="search" id="pplQ" placeholder="Tìm phòng, tên, CCCD, SĐT, biển số xe" value="${esc(UI.peopleQ||'')}" aria-label="Tìm người ở" class="grow">
     <select data-change="peoplesort" aria-label="Sắp xếp" style="width:auto"><option value="room" ${so==='room'?'selected':''}>Xếp theo phòng</option><option value="expiry" ${so==='expiry'?'selected':''}>Hết hạn trước</option></select>
-    <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú'],['minor','Dưới 18 tuổi ('+d.all.filter(x=>isMinor(x.p)).length+')']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
+    <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú'],['minor','Dưới 18 tuổi ('+d.all.filter(x=>isMinor(x.p)).length+')'],['nophone','Chưa có SĐT ('+d.all.filter(x=>!phoneDigits(x.p.phone)).length+')']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
   <div class="ppl-m" id="pplMob">${pplMobHTML(list,so==='room')}</div>
-  <div class="tw fit ppl"><table><thead><tr><th class="l">Phòng</th><th class="l">Họ và tên</th><th>CMND/CCCD</th><th>Biển số xe</th><th>Ngày thuê</th><th>Tiền cọc</th><th>Tạm trú (từ → đến)</th><th class="l">Tình trạng</th><th>Tạm vắng (từ → đến)</th><th class="l">Tình trạng</th><th></th></tr></thead>
+  <div class="tw fit ppl"><table><thead><tr><th class="l">Phòng</th><th class="l">Họ và tên</th><th class="l">Điện thoại</th><th>CMND/CCCD</th><th>Biển số xe</th><th>Ngày thuê</th><th>Tiền cọc</th><th>Tạm trú (từ → đến)</th><th class="l">Tình trạng</th><th>Tạm vắng (từ → đến)</th><th class="l">Tình trạng</th><th></th></tr></thead>
   <tbody id="pplRows">${pplRowsHTML(list)}</tbody></table></div>
   <p class="muted sm" style="margin:0">Người đứng tên thuê là <b>đại diện phòng</b>, ngày thuê và tiền cọc tính theo đại diện. Thêm hoặc sửa người ở cùng phòng ở nút sửa (bút chì) hoặc mục Phòng &amp; khách. Khác với khoản “Tiền giấy tạm trú” (phí thu hằng tháng).</p>`;
 }
@@ -1700,6 +1700,108 @@ function policeModal(){
   $('#prXlsx').onclick=()=>{const o=opts();if(!policeList(o).length)return toast('Không có ai phù hợp bộ lọc','bad');policeXLSX(o)};
   $('#prPrint').onclick=()=>{const o=opts();if(!policeList(o).length)return toast('Không có ai phù hợp bộ lọc','bad');closeModal(true);policePrint(o)};
 }
+/* ---------- Số điện thoại & Thư chúc mừng (v5.29) ---------- */
+const phoneDigits=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('84')&&d.length>=11)d='0'+d.slice(2);else if(d.length===9&&!d.startsWith('0'))d='0'+d;return d};
+const phoneFmt=t=>{const d=phoneDigits(t);return d.length===10?d.slice(0,4)+' '+d.slice(4,7)+' '+d.slice(7):String(t||'').trim()};
+const phoneCell=t=>{const d=phoneDigits(t);return d?`<a href="tel:${d}" class="mono" style="color:inherit">${esc(phoneFmt(t))}</a>`:'<span class="muted">–</span>'};
+function histPeople(h){if(!(Array.isArray(h.people)&&h.people.length))h.people=[{rep:true,name:h.name||''},...(h.members||[]).map(n=>({rep:false,name:n}))].filter(p=>p.name);return h.people}
+/* Danh bạ: mỗi mục = một người; nguồn 'cur' = đang ở, 'old' = đã chuyển đi */
+function phoneItems(scope){
+  const out=[];
+  if(scope!=='old')DB.rooms.filter(r=>r.status==='occupied').forEach(r=>peopleOf(r).forEach(p=>{if(p.name)out.push({kind:'cur',room:r.id,ref:{rid:r.id,i:p.i},name:p.name,sex:p.sex,phone:p.phone,rep:p.rep})}));
+  if(scope!=='cur')(DB.history||[]).forEach((h,hi)=>{const ppl=Array.isArray(h.people)&&h.people.length?h.people:[{rep:true,name:h.name||''},...(h.members||[]).map(n=>({rep:false,name:n}))].filter(p=>p.name);
+    ppl.forEach((p,pi)=>{if(p.name)out.push({kind:'old',room:h.roomId,ref:{hi,pi},name:p.name,sex:p.sex||'',phone:p.phone||'',rep:!!p.rep,date:h.moveOut})})});
+  return out;
+}
+function phoneApply(it,val){
+  if(it.kind==='cur'){const r=roomById(it.ref.rid);if(!r)return;if(it.ref.i<0)r.tenant.phone=val;else if(r.members&&r.members[it.ref.i])r.members[it.ref.i].phone=val}
+  else{const h=DB.history[it.ref.hi];if(!h)return;const ppl=histPeople(h);if(ppl[it.ref.pi])ppl[it.ref.pi].phone=val}
+}
+function phoneModal(scope){
+  const items=phoneItems(scope),miss=items.filter(x=>!phoneDigits(x.phone)).length;UI.phoneItems=items;UI.phoneScope=scope;
+  const only=UI.phoneOnlyMissing==null?miss>0:UI.phoneOnlyMissing;
+  const title=scope==='old'?'Số điện thoại người đã chuyển đi':'Số điện thoại người đang ở';
+  openModal(title,`<div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:10px"><span class="muted sm" id="phSum"></span><span class="grow"></span><label class="row" style="gap:6px"><input type="checkbox" id="phOnly" ${only?'checked':''}> Chỉ hiện người chưa có SĐT</label><input type="search" id="phQ" placeholder="Tìm phòng hoặc tên" style="max-width:200px"></div>
+    <div class="tw" style="max-height:58vh;overflow:auto"><table id="phForm"><thead><tr><th class="l">Phòng</th><th class="l">Họ và tên</th><th class="l">Số điện thoại</th></tr></thead><tbody>${items.map((it,i)=>`<tr data-i="${i}" data-q="${esc(normTxt(it.room+' '+it.name))}"><td class="l"><b class="mono">${esc(it.room)}</b>${it.kind==='old'&&it.date?`<div class="muted sm">đi ${esc(fmtDate(it.date))}</div>`:''}</td><td class="l">${esc(it.name)}${it.rep?' '+chip('acc','Đại diện'):''}</td><td class="l"><input type="tel" inputmode="tel" class="phin" value="${esc(it.phone||'')}" placeholder="0901 234 567" style="min-width:140px"></td></tr>`).join('')||'<tr><td class="l muted" colspan="3">Chưa có ai trong danh sách.</td></tr>'}</tbody></table></div>
+    <p class="muted sm" style="margin:8px 0 0">Gõ số điện thoại rồi bấm <b>Lưu</b>. Số được ghi thẳng vào hồ sơ từng người (cũng sửa được ở mục Phòng &amp; khách).</p>`,
+    `<button class="btn" data-act="mclose">Hủy</button><button class="btn primary" data-act="phonesave">Lưu số điện thoại</button>`,{wide:true});
+  phoneFilter();
+}
+function phoneFilter(){const only=$('#phOnly')&&$('#phOnly').checked,q=normTxt(($('#phQ')||{}).value||'');let shown=0,miss=0;
+  $$('#phForm tbody tr[data-i]').forEach(tr=>{const has=!!phoneDigits($('.phin',tr).value);if(!has)miss++;const ok=(!only||!has||tr.dataset.keep==='1')&&(!q||tr.dataset.q.includes(q));tr.style.display=ok?'':'none';if(ok)shown++});
+  const el=$('#phSum');if(el)el.textContent=`${$$('#phForm tbody tr[data-i]').length} người · ${miss} chưa có SĐT · đang hiện ${shown}`}
+function phoneSave(){let n=0;$$('#phForm tbody tr[data-i]').forEach(tr=>{const it=UI.phoneItems[+tr.dataset.i],v=$('.phin',tr).value.trim();if((it.phone||'')!==v){phoneApply(it,v);n++}});
+  if(n){save()}closeModal(true);render();toast(n?`Đã lưu số điện thoại (${n} người thay đổi)`:'Không có thay đổi')}
+
+const GREET_OCC=[
+ {id:'tet',name:'Tết Nguyên đán',tpl:'Kính chúc {xh} {ten} và gia đình năm {nam} sức khỏe dồi dào, bình an, làm ăn phát đạt, vạn sự như ý!\nCảm ơn {xh} đã tin tưởng và gắn bó với {nhatro} trong thời gian qua. Mong có dịp gặp lại {xh} đầu xuân.\nTrân trọng,\n{ql}'},
+ {id:'tetdl',name:'Tết Dương lịch',tpl:'Chúc {xh} {ten} năm mới {nam} nhiều niềm vui, sức khỏe và thành công!\nCảm ơn {xh} đã đồng hành cùng {nhatro}.\nTrân trọng,\n{ql}'},
+ {id:'8-3',name:'Quốc tế Phụ nữ 8/3',tpl:'Nhân ngày Quốc tế Phụ nữ 8/3, {nhatro} kính chúc {xh} {ten} luôn xinh đẹp, khỏe mạnh, hạnh phúc và thật nhiều niềm vui!\nTrân trọng,\n{ql}'},
+ {id:'30-4',name:'Lễ 30/4 – 1/5',tpl:'Nhân dịp lễ 30/4 – 1/5, {nhatro} chúc {xh} {ten} và gia đình có kỳ nghỉ lễ vui vẻ, bình an, nhiều sức khỏe!\nTrân trọng,\n{ql}'},
+ {id:'2-9',name:'Quốc khánh 2/9',tpl:'Nhân dịp Quốc khánh 2/9, {nhatro} chúc {xh} {ten} và gia đình kỳ nghỉ lễ thật vui vẻ, an lành!\nTrân trọng,\n{ql}'},
+ {id:'trungthu',name:'Tết Trung thu',tpl:'Nhân dịp Tết Trung thu, {nhatro} chúc {xh} {ten} và gia đình một mùa trăng đoàn viên, ấm áp, vui vẻ, nhiều sức khỏe!\nTrân trọng,\n{ql}'},
+ {id:'20-10',name:'Ngày Phụ nữ Việt Nam 20/10',tpl:'Nhân ngày Phụ nữ Việt Nam 20/10, {nhatro} kính chúc {xh} {ten} luôn tươi trẻ, hạnh phúc và may mắn!\nTrân trọng,\n{ql}'},
+ {id:'noel',name:'Giáng sinh',tpl:'Giáng sinh an lành! {nhatro} chúc {xh} {ten} và gia đình một mùa Noel ấm áp, bình yên và nhiều niềm vui.\nTrân trọng,\n{ql}'},
+ {id:'khac',name:'Dịp khác (tự soạn)',tpl:'Kính chúc {xh} {ten} và gia đình nhiều sức khỏe, bình an và vạn sự như ý!\nTrân trọng,\n{ql}'}];
+const CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'],CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const canChi=y=>CAN[(y+6)%10]+' '+CHI[(y+8)%12];
+function greetState(){
+  if(!UI.greet){const d=new Date();UI.greet={src:'old',occ:'tet',year:d.getMonth()>=8?d.getFullYear()+1:d.getFullYear(),style:'ten',onlyUnsent:false,tpl:null}}
+  const g=UI.greet;if(g.tpl==null)g.tpl=greetTplOf(g.occ);return g}
+function greetTplOf(occ){const sv=(DB.settings.greetTpl||{})[occ];return sv||(GREET_OCC.find(o=>o.id===occ)||GREET_OCC[0]).tpl}
+function greetNameOf(c,style){const full=toTitle(c.name),w=full.split(/\s+/);return style==='full'?full:w[w.length-1]}
+function greetText(c,g){const S=DB.settings,occ=GREET_OCC.find(o=>o.id===g.occ)||GREET_OCC[0],xh=c.sex==='Nam'?'anh':c.sex==='Nữ'?'chị':'anh/chị';
+  const nam=(g.occ==='tet'?canChi(g.year)+' ':'')+g.year;
+  return g.tpl.replace(/\{Xh\}/g,xh.charAt(0).toUpperCase()+xh.slice(1)).replace(/\{xh\}/g,xh).replace(/\{ten\}/g,greetNameOf(c,g.style)).replace(/\{nam\}/g,nam).replace(/\{nhatro\}/g,S.propertyName||'Nhà trọ').replace(/\{ql\}/g,S.manager||S.propertyName||'Chủ nhà trọ').replace(/\{sdt\}/g,S.phone||'')}
+function greetContacts(g){ // một người một dòng, bỏ trùng số điện thoại (ưu tiên người đang ở)
+  const seen=new Set(),list=[];let noPhone=0;
+  phoneItems(g.src==='all'?'all':g.src).forEach(it=>{const d=phoneDigits(it.phone);if(!d||d.length<9){noPhone++;return}if(seen.has(d))return;seen.add(d);list.push({...it,pk:d})});
+  return {list,noPhone}}
+const greetKey=g=>g.occ+'-'+g.year;
+function greetRows(g){
+  const {list,noPhone}=greetContacts(g),sent=(DB.greetSent||{})[greetKey(g)]||{};
+  const shown=g.onlyUnsent?list.filter(c=>!sent[c.pk]):list;
+  const nSent=list.filter(c=>sent[c.pk]).length;
+  return {list,shown,noPhone,sent,html:`<div class="muted sm" style="margin:6px 0">${list.length} người có SĐT · đã gửi ${nSent} · chưa gửi ${list.length-nSent}${noPhone?` · <b>${noPhone} người chưa có SĐT</b> (bấm “Nhập SĐT”)`:''}</div>`+
+  (shown.length?shown.map(c=>{const tx=greetText(c,g),sd=sent[c.pk];return `<div class="card" style="box-shadow:none;border:1px solid var(--line2);padding:10px;margin-bottom:8px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(toTitle(c.name))}</b><span class="mono muted">${esc(phoneFmt(c.pk))}</span><span class="muted sm">${c.kind==='old'?'đã chuyển đi':'đang ở'} · phòng ${esc(c.room)}</span>${sd?chip('ok','Đã gửi '+fmtDate(sd)):''}<span class="grow"></span>
+    <button class="btn sm" data-act="greetzalo" data-pk="${c.pk}">Zalo</button><button class="btn sm" data-act="greetsms" data-pk="${c.pk}">SMS</button><button class="btn sm ghost" data-act="greetcopy" data-pk="${c.pk}">Sao chép</button><button class="btn sm ${sd?'ghost':'primary'}" data-act="greetmark" data-pk="${c.pk}">${sd?'Bỏ đánh dấu':'Đã gửi'}</button></div>
+    <div class="sm" style="white-space:pre-line;margin-top:6px;color:var(--ink2,inherit)">${esc(tx)}</div></div>`}).join(''):'<p class="muted sm">Không có ai phù hợp.</p>')}}
+function greetModal(src){
+  const g=greetState();if(src)g.src=src;
+  openModal('Thư chúc mừng lễ, Tết',`<div id="greetForm"><div class="fg">
+    <label class="f">Gửi cho<select id="gSrc"><option value="old" ${g.src==='old'?'selected':''}>Người đã chuyển đi</option><option value="cur" ${g.src==='cur'?'selected':''}>Người đang ở</option><option value="all" ${g.src==='all'?'selected':''}>Cả hai</option></select></label>
+    <label class="f">Dịp<select id="gOcc">${GREET_OCC.map(o=>`<option value="${o.id}" ${g.occ===o.id?'selected':''}>${o.name}</option>`).join('')}</select></label>
+    <label class="f">Năm<input id="gYear" type="number" min="2020" max="2100" value="${g.year}"></label>
+    <label class="f">Gọi tên<select id="gStyle"><option value="ten" ${g.style==='ten'?'selected':''}>Tên gọi (vd: anh Minh)</option><option value="full" ${g.style==='full'?'selected':''}>Họ tên đầy đủ</option></select></label>
+    <label class="f full">Nội dung lời chúc (dùng {xh} anh/chị, {Xh} Anh/Chị, {ten}, {nam}, {nhatro}, {ql})<textarea id="gTpl" rows="5">${esc(g.tpl)}</textarea></label></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn sm" data-act="greetsavetpl">Lưu làm mẫu cho dịp này</button><button class="btn sm ghost" data-act="greetresettpl">Về mẫu gốc</button><span class="grow"></span><label class="row" style="gap:6px"><input type="checkbox" id="gUnsent" ${g.onlyUnsent?'checked':''}> Chỉ hiện người chưa gửi</label></div>
+    <div id="greetList" style="max-height:44vh;overflow:auto">${greetRows(g).html}</div></div>`,
+    `<button class="btn" data-act="phonemgr" data-scope="${g.src==='cur'?'cur':'old'}">Nhập SĐT</button><button class="btn" data-act="greetxlsx">${icon('down',16)}Tải Excel</button><button class="btn" data-act="greetprint">In thư</button><button class="btn primary" data-act="mclose">Xong</button>`,{wide:true});
+}
+function greetRefresh(){const g=greetState(),el=$('#greetList');if(el)el.innerHTML=greetRows(g).html}
+function greetInput(t){const g=greetState();
+  if(t.id==='gSrc')g.src=t.value;
+  else if(t.id==='gOcc'){g.occ=t.value;g.tpl=greetTplOf(g.occ);$('#gTpl').value=g.tpl}
+  else if(t.id==='gYear')g.year=parseInt(t.value)||g.year;
+  else if(t.id==='gStyle')g.style=t.value;
+  else if(t.id==='gTpl')g.tpl=t.value;
+  else if(t.id==='gUnsent')g.onlyUnsent=t.checked;
+  greetRefresh()}
+function greetFind(pk){return greetContacts(greetState()).list.find(c=>c.pk===pk)}
+function greetPrint(){const g=greetState(),{shown}=greetRows(g),S=DB.settings;if(!shown.length)return toast('Không có ai để in','bad');
+  const root=$('#print-root');root.className='greet';
+  root.innerHTML=shown.map(c=>`<div class="gpage"><div class="gh"><b>${esc((S.propertyName||'').toUpperCase())}</b><br>${esc(S.address||'')}${S.phone?' · ĐT: '+esc(S.phone):''}</div><h2>THƯ CHÚC MỪNG ${esc((GREET_OCC.find(o=>o.id===g.occ)||{}).name.toUpperCase())} ${g.year}</h2><p class="gto">Kính gửi: <b>${esc(toTitle(c.name))}</b></p><div class="gbody">${esc(greetText(c,g))}</div></div>`).join('');
+  const st=document.createElement('style');st.id='greetPage';st.textContent='@page{size:A4;margin:18mm}#print-root.greet .gpage{page-break-after:always;font:16px/1.7 "Be Vietnam Pro",system-ui,sans-serif;color:#111}#print-root.greet .gh{text-align:center;font-size:13px;border-bottom:1px solid #999;padding-bottom:8px;margin-bottom:28px}#print-root.greet h2{text-align:center;font-size:20px;margin:0 0 24px}#print-root.greet .gbody{white-space:pre-line}';document.head.appendChild(st);
+  document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');root.innerHTML='';root.className='';st.remove();window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}
+async function greetXLSX(){
+  try{await ensureXLSX()}catch(e){return toast('Chưa tải được thư viện Excel (cần Internet).','bad')}
+  const g=greetState(),{shown,sent}=greetRows(g);if(!shown.length)return toast('Không có ai để xuất','bad');
+  const rows=[['Họ và tên','Số điện thoại','Phòng','Tình trạng','Đã gửi','Lời chúc']];
+  shown.forEach(c=>rows.push([toTitle(c.name),c.pk,c.room,c.kind==='old'?'Đã chuyển đi':'Đang ở',sent[c.pk]?fmtDate(sent[c.pk]):'',greetText(c,g)]));
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[24,14,9,14,12,90].map(w=>({wch:w}));rows.forEach((r,i)=>{if(i){const a=XLSX.utils.encode_cell({r:i,c:1});if(ws[a])ws[a]={t:'s',v:String(ws[a].v)}}});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Thu chuc mung');XLSX.writeFile(wb,`Thu_chuc_mung_${g.occ}_${g.year}.xlsx`);toast('Đã xuất file Excel')}
+
 /* ---------- Người chuyển đi (ghi nhận từng người khi trả phòng) ---------- */
 function leaveAll(){ // trải lịch sử trả phòng thành danh sách từng người; bản ghi cũ chỉ có tên thì dựng từ tên đại diện + người ở cùng
   const out=[];
@@ -1715,7 +1817,7 @@ function leaveFiltered(){
 }
 function leaveRowsHTML(list){
   return list.map(({h,p})=>`<tr><td>${fmtDate(h.moveOut)||'–'}</td><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}${(p.dob||p.sex)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex].filter(Boolean).join(' · '))}</div>`:''}</td>
-    <td class="num">${esc(p.idNo)||'–'}</td><td>${p.rep?(fmtDate(h.moveIn)||'–'):'<span class="muted">–</span>'}</td><td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l">${esc(p.phone||'')}</td><td class="l">${p.rep?esc(h.note||''):''}</td></tr>`).join('')||'<tr><td class="l muted" colspan="8">Chưa có ai chuyển đi.</td></tr>';
+    <td class="num">${esc(p.idNo)||'–'}</td><td>${p.rep?(fmtDate(h.moveIn)||'–'):'<span class="muted">–</span>'}</td><td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l" style="white-space:nowrap">${phoneCell(p.phone)}</td><td class="l">${p.rep?esc(h.note||''):''}</td></tr>`).join('')||'<tr><td class="l muted" colspan="8">Chưa có ai chuyển đi.</td></tr>';
 }
 function leaveSummary(list){const rooms=new Set(list.map(x=>x.h.roomId)).size;return `${list.length} người · ${rooms} phòng`}
 function vLeave(){
@@ -1724,10 +1826,10 @@ function vLeave(){
   return `<div class="tools"><span class="muted grow" id="leaveSum">${leaveSummary(list)}${all.length!==list.length?` (trên tổng ${all.length} người đã chuyển đi)`:''}</span>
     <select data-change="leavemonth" aria-label="Lọc theo tháng" style="width:auto"><option value="all">Tất cả các tháng</option>${months.map(m=>`<option value="${m}" ${m===UI.leaveMonth?'selected':''}>Tháng ${m.slice(5)}/${m.slice(0,4)}</option>`).join('')}</select>
     <input type="search" id="leaveQ" placeholder="Tìm phòng, tên, CCCD" value="${esc(UI.leaveQ||'')}" aria-label="Tìm người chuyển đi">
-    <button class="btn" data-act="leavexlsx" ${all.length?'':'disabled'}>${icon('down',16)}Tải file Excel</button></div>
+    <button class="btn primary" data-act="phonemgr" data-scope="old" ${all.length?'':'disabled'} title="Nhập số điện thoại cho người đã chuyển đi">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="old" title="Soạn thư chúc mừng lễ, Tết gửi người đã chuyển đi">Thư chúc mừng</button><button class="btn" data-act="leavexlsx" ${all.length?'':'disabled'}>${icon('down',16)}Tải file Excel</button></div>
   <div class="tw fit ppl"><table><thead><tr><th>Ngày chuyển đi</th><th class="l">Phòng</th><th class="l">Họ và tên</th><th>CMND/CCCD</th><th>Ngày thuê</th><th>Tạm trú (từ → đến)</th><th class="l">Điện thoại</th><th class="l">Ghi chú</th></tr></thead>
   <tbody id="leaveBody">${leaveRowsHTML(list)}</tbody></table></div>
-  <p class="muted sm" style="margin:0">Khi bấm <b>Trả phòng</b> ở mục Phòng &amp; khách, tất cả người đang ở phòng đó (đại diện và người ở cùng) tự động được ghi vào danh sách này. Nhớ báo xóa tạm trú cho những người đã chuyển đi. Bản ghi trả phòng cũ (trước v5.3) chỉ có tên, không có CCCD.</p>`;
+  <p class="muted sm" style="margin:0">Khi bấm <b>Trả phòng</b> ở mục Phòng &amp; khách, tất cả người đang ở phòng đó (đại diện và người ở cùng) tự động được ghi vào danh sách này, kèm số điện thoại để hằng năm gửi thư chúc mừng lễ, Tết. Nhớ báo xóa tạm trú cho những người đã chuyển đi. Bản ghi trả phòng cũ (trước v5.3) chỉ có tên, không có CCCD.</p>`;
 }
 async function leaveXLSX(){
   try{await ensureXLSX()}catch(e){return toast('Chưa tải được thư viện Excel (cần Internet).','bad')}
@@ -2912,6 +3014,8 @@ const prunePoll=()=>setTimeout(pruneDone,60);
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.closest&&t.closest('#debtForm')){debtSum();return}
+  if(t.closest&&t.closest('#greetForm')){greetInput(t);return}
+  if(t.id==='phOnly'||t.id==='phQ'){phoneFilter();return}
   if(t.dataset.room&&t.dataset.f){setField(t.dataset.room,t.dataset.f,t.value);refreshCard(t.dataset.room);scheduleSave();return}
   if(t.dataset&&t.dataset.settle&&$('#settleForm')){if(t.dataset.money&&t.id==='mother'){}settleRefresh($('#settleForm').dataset.room);return}
   if(t.id==='mrefund'){t.dataset.touched='1'}
@@ -2991,6 +3095,17 @@ document.addEventListener('click',async e=>{
    case 'mnext':{const ks=monthKeys(),i=ks.indexOf(UI.month);if(i<ks.length-1)setMonth(ks[i+1]);break}
    case 'newmonth':newMonthModal();break;
    case 'monthmgr':monthMgrModal();break;
+   case 'phonemgr':UI.phoneOnlyMissing=null;phoneModal(el.dataset.scope||'cur');break;
+   case 'phonesave':phoneSave();break;
+   case 'greet':greetModal(el.dataset.src);break;
+   case 'greetzalo':{const c=greetFind(el.dataset.pk);if(c){await copyText(greetText(c,greetState()));window.open('https://zalo.me/'+c.pk,'_blank','noopener')}break}
+   case 'greetsms':{const c=greetFind(el.dataset.pk);if(c)location.href='sms:'+c.pk+'?&body='+encodeURIComponent(greetText(c,greetState()));break}
+   case 'greetcopy':{const c=greetFind(el.dataset.pk);if(c)copyText(greetText(c,greetState()));break}
+   case 'greetmark':{const g=greetState(),k=greetKey(g);DB.greetSent=DB.greetSent||{};DB.greetSent[k]=DB.greetSent[k]||{};const pk=el.dataset.pk;if(DB.greetSent[k][pk])delete DB.greetSent[k][pk];else DB.greetSent[k][pk]=todayISO();save();greetRefresh();break}
+   case 'greetsavetpl':{const g=greetState();DB.settings.greetTpl=DB.settings.greetTpl||{};DB.settings.greetTpl[g.occ]=g.tpl;save();toast('Đã lưu mẫu lời chúc cho dịp này');break}
+   case 'greetresettpl':{const g=greetState();if(DB.settings.greetTpl)delete DB.settings.greetTpl[g.occ];save();g.tpl=greetTplOf(g.occ);$('#gTpl').value=g.tpl;greetRefresh();break}
+   case 'greetxlsx':greetXLSX();break;
+   case 'greetprint':greetPrint();break;
    case 'debtmgr':debtModal(el.dataset.room||null);break;
    case 'debtauto':{$$('#debtForm tbody tr').forEach(tr=>{const a=+tr.dataset.auto||0;$('.dd',tr).value=a>0?'they':a<0?'me':'none';$('.da',tr).value=a?money(Math.abs(a)):''});debtSum();break}
    case 'debtclearall':{$$('#debtForm tbody tr').forEach(tr=>{$('.dd',tr).value='none';$('.da',tr).value='';$('.dn',tr).value=''});debtSum();break}
