@@ -525,11 +525,10 @@ function workAge(p,ref){ /* true: trong tuổi lao động · false: ngoài · n
     mxM=+S.workMaxM>0?S.workMaxM*12:retireMonths('Nam',y),mxF=+S.workMaxF>0?S.workMaxF*12:retireMonths('Nữ',y),
     mx=p.sex==='Nữ'?mxF:p.sex==='Nam'?mxM:Math.max(mxM,mxF);
   return am>=mn&&am<mx}
-function extraExempt(room,people,m){ /* người thứ 3 trở đi: ai ngoài tuổi lao động thì không phụ thu */
+function extraExempt(room,people,m){ /* người ngoài tuổi lao động không được tính vào số người phụ thu, ở vị trí nào trong danh sách cũng vậy */
   const out={n:0,ex:[],unk:[]};if(room.rentMode==='fixed'||DB.settings.autoExempt==='0')return out;
-  const free=m.prices.freePeople,cand=peopleOf(room).slice(free).slice(0,Math.max(0,(people||0)-free));
-  cand.forEach(p=>{const w=workAge(p);if(w===false)out.ex.push(p);else if(w===null)out.unk.push(p)});
-  out.n=out.ex.length;return out}
+  peopleOf(room).filter(p=>p.name||p.idNo).forEach(p=>{const w=workAge(p);if(w===false)out.ex.push(p);else if(w===null)out.unk.push(p)});
+  out.n=Math.min(out.ex.length,Math.max(0,people||0));return out}
 const exemptOf=(room,rec,m)=>rec.exempt!=null?rec.exempt:(m.locked?0:extraExempt(room,rec.people,m).n);
 const headCount=r=>peopleOf(r).filter(p=>p.name||p.idNo).length;
 const latestKey=()=>monthKeys().pop();
@@ -567,9 +566,10 @@ function exNoteCore(room,rec,m){
   if(room.rentMode==='fixed'||(rec.people||0)<=m.prices.freePeople)return '';
   const nm=p=>esc(p.name||'(chưa tên)')+(ageOf(p.dob)!=null?' '+ageOf(p.dob)+' tuổi':'');
   if(rec.exempt!=null||m.locked)return exemptOf(room,rec,m)?`<span class="muted">Miễn phụ thu ${exemptOf(room,rec,m)} người ngoài tuổi lao động</span>`:'';
-  const x=extraExempt(room,rec.people,m),o=[];
-  if(x.ex.length)o.push(`<span class="muted">Miễn phụ thu ${x.n} người ngoài tuổi lao động: ${x.ex.map(nm).join(', ')}</span>`);
-  if(x.unk.length)o.push(`<span style="color:var(--warn)">Chưa có ngày sinh: ${x.unk.map(nm).join(', ')} (đang tính phụ thu)</span>`);
+  const x=extraExempt(room,rec.people,m),o=[],P=rec.people||0,fr=m.prices.freePeople,bill=Math.max(0,P-x.n-fr);
+  if(x.ex.length)o.push(`<span class="muted">Không tính phụ thu ${x.n} người ngoài tuổi lao động: ${x.ex.map(nm).join(', ')}</span>`);
+  o.push(`<span class="muted">Phụ thu: ${P} người − ${x.n} miễn − ${fr} người đầu = ${bill} người × ${money(m.prices.extraPerson)}</span>`);
+  if(x.unk.length&&bill>0)o.push(`<span style="color:var(--warn)">Chưa có ngày sinh: ${x.unk.map(nm).join(', ')} (đang tính phụ thu)</span>`);
   return o.join('<br>')}
 function calc(room,rec,m){
   const P=m.prices;
@@ -845,7 +845,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.34 · Tuổi lao động từ 18</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.35 · Sửa cách miễn phụ thu</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -1058,7 +1058,7 @@ function vTable(){
   const rows=rooms.map(r=>{const rec=m.recs[r.id],c=calc(r,rec,m);
     return `<tr><td class="l stk1"><b class="mono">${esc(r.id)}</b></td><td class="l">${esc(r.tenant.name)}</td>
     <td class="num e">${rec.eOld??''}</td><td class="num e">${rec.eNew??''}</td><td class="num e">${c.eUse}</td><td class="num w">${rec.wOld??''}</td><td class="num w">${rec.wNew??''}</td><td class="num w">${c.wUse}</td>
-    <td class="num">${money(c.eAmt)}</td><td class="num">${money(c.wAmt)}</td><td class="num"><input type="text" inputmode="numeric" class="pin pin-t" data-pin="${esc(r.id)}" value="${rec.people||0}" ${dis} aria-label="Số người ở phòng ${esc(r.id)}" title="Gõ số người ở rồi Enter${exemptOf(r,rec,m)?` · miễn phụ thu ${exemptOf(r,rec,m)} người ngoài tuổi lao động`:''}">${exemptOf(r,rec,m)?`<div class="muted sm" style="font-size:10px;white-space:nowrap">miễn ${exemptOf(r,rec,m)}</div>`:''}${(!m.locked&&headCount(r)>0&&headCount(r)!==(rec.people||0))?`<div data-act="syncppl" data-room="${esc(r.id)}" role="button" tabindex="0" style="font-size:10px;white-space:nowrap;color:var(--warn);cursor:pointer;font-weight:600" title="Danh sách người ở có ${headCount(r)} người. Bấm để đồng bộ">DS ${headCount(r)} ↺</div>`:''}</td><td class="num">${money(c.rent)}</td><td class="num">${money(rec.trash)}</td><td class="num c-int">${money(rec.internet)}</td><td class="num c-cab">${money(rec.cable)}</td><td class="num">${money(rec.anqp)}</td>
+    <td class="num">${money(c.eAmt)}</td><td class="num">${money(c.wAmt)}</td><td class="num"><input type="text" inputmode="numeric" class="pin pin-t" data-pin="${esc(r.id)}" value="${rec.people||0}" ${dis} aria-label="Số người ở phòng ${esc(r.id)}" title="Gõ số người ở rồi Enter${exemptOf(r,rec,m)?` · miễn phụ thu ${exemptOf(r,rec,m)} người ngoài tuổi lao động`:''}">${exemptOf(r,rec,m)?`<div class="muted sm" style="font-size:10px;white-space:nowrap">miễn ${exemptOf(r,rec,m)}</div>`:''}${(()=>{if(m.locked)return '';const x=extraExempt(r,rec.people,m);return x.unk.length&&Math.max(0,(rec.people||0)-x.n-m.prices.freePeople)>0?`<div data-act="people" style="font-size:10px;white-space:nowrap;color:var(--warn);font-weight:600" title="Chưa có ngày sinh: ${esc(x.unk.map(p=>p.name||'(chưa tên)').join(', '))}. Nhập ngày sinh ở Người ở &amp; tạm trú để app biết có miễn phụ thu không">thiếu NS ${x.unk.length}</div>`:''})()}${(!m.locked&&headCount(r)>0&&headCount(r)!==(rec.people||0))?`<div data-act="syncppl" data-room="${esc(r.id)}" role="button" tabindex="0" style="font-size:10px;white-space:nowrap;color:var(--warn);cursor:pointer;font-weight:600" title="Danh sách người ở có ${headCount(r)} người. Bấm để đồng bộ">DS ${headCount(r)} ↺</div>`:''}</td><td class="num">${money(c.rent)}</td><td class="num">${money(rec.trash)}</td><td class="num c-int">${money(rec.internet)}</td><td class="num c-cab">${money(rec.cable)}</td><td class="num">${money(rec.anqp)}</td>
     <td class="num c-debt ${rec.debt<0?'pos':rec.debt>0?'neg':''}" data-act="debtmgr" data-room="${esc(r.id)}" style="cursor:pointer" title="${esc(rec.debtNote?rec.debtNote+' · ':'')}Bấm để nhập nợ tháng trước">${money(rec.debt)}</td><td class="num c-tt">${money(rec.tamtru)}</td><td class="num"><b>${money(c.total)}</b></td>
     <td><button class="btn sm ghost" data-act="detail" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button></td></tr>`}).join('');
   const sum=f=>rooms.reduce((a,r)=>a+f(m.recs[r.id]),0);
