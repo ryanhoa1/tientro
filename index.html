@@ -148,6 +148,9 @@ button.kpilink .l::after{content:'›';margin-left:auto;font-size:18px;line-heig
 .step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
 .step button{border:0;background:var(--surface2);width:28px;height:30px;cursor:pointer;font-size:16px}
 .step b{min-width:30px;text-align:center;font-family:var(--mono)}
+.pin{width:44px;height:30px;text-align:center;font-family:var(--mono);font-weight:700;font-size:15px;border:0;border-left:1px solid var(--line2);border-right:1px solid var(--line2);border-radius:0;background:var(--surface);color:inherit;padding:0;outline:none}
+.pin:focus{background:var(--accent-soft)}.pin:disabled{opacity:.6}
+td .pin.pin-t{width:54px;border:1px solid var(--line2);border-radius:8px;background:var(--surface)}
 .tot{font-family:var(--mono);font-weight:600;font-size:16px}
 
 /* tables */
@@ -810,7 +813,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.31 · Phụ thu theo tuổi lao động</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.32 · Ô nhập số người ở</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -919,7 +922,7 @@ function entryCard(room,k){
       <div class="mres"><span><b data-out="wUse">${c.wUse}</b> m³</span><i data-out="wAmt">${money(c.wAmt)}đ</i></div></div>
     <div data-flags class="stack" style="gap:6px">${flagsHTML(flagsOf(k,room))}</div>
     <div class="sm" data-exnote>${exNoteHTML(room,rec,m)}</div>
-    <footer><div class="step" title="Số người ở"><button data-act="ppl" data-room="${esc(room.id)}" data-d="-1" aria-label="Bớt một người" ${dis}>−</button><b data-out="people">${rec.people||0}</b><button data-act="ppl" data-room="${esc(room.id)}" data-d="1" aria-label="Thêm một người" ${dis}>+</button></div><span class="muted sm nowrap">người ở</span>
+    <footer><div class="step" title="Số người ở"><button data-act="ppl" data-room="${esc(room.id)}" data-d="-1" aria-label="Bớt một người" ${dis}>−</button><input type="text" inputmode="numeric" class="pin" data-pin="${esc(room.id)}" data-out="people" value="${rec.people||0}" ${dis} aria-label="Số người ở phòng ${esc(room.id)}" title="Gõ số người ở rồi Enter"><button data-act="ppl" data-room="${esc(room.id)}" data-d="1" aria-label="Thêm một người" ${dis}>+</button></div><span class="muted sm nowrap">người ở</span>
       <div class="right" style="flex:1;min-width:0"><div class="muted sm nowrap">Phòng <span class="mono" data-out="rent">${money(c.rent)}</span></div><div class="tot nowrap"><span data-out="total">${money(c.total)}</span>đ</div></div>
       <button class="btn sm" data-act="detail" data-room="${esc(room.id)}">Chi tiết</button></footer></article>`;
 }
@@ -932,7 +935,7 @@ function entryRow(room,k){
       <div class="mres"><span><b data-out="eUse">${c.eUse}</b> kWh</span><i data-out="eAmt">${money(c.eAmt)}đ</i></div></div>
     <div class="rm water"><span class="ml" title="Nước">${icon('drop',14)}</span>${mIn(room.id,'wOld',rec.wOld,'old',dis)}<span class="arrow">→</span>${mIn(room.id,'wNew',rec.wNew,'',dis,'số mới')}
       <div class="mres"><span><b data-out="wUse">${c.wUse}</b> m³</span><i data-out="wAmt">${money(c.wAmt)}đ</i></div></div>
-    <div class="rpeople"><div class="step" title="Số người ở"><button data-act="ppl" data-room="${esc(room.id)}" data-d="-1" aria-label="Bớt một người" ${dis}>−</button><b data-out="people">${rec.people||0}</b><button data-act="ppl" data-room="${esc(room.id)}" data-d="1" aria-label="Thêm một người" ${dis}>+</button></div><span class="muted sm nowrap">người ở</span></div>
+    <div class="rpeople"><div class="step" title="Số người ở"><button data-act="ppl" data-room="${esc(room.id)}" data-d="-1" aria-label="Bớt một người" ${dis}>−</button><input type="text" inputmode="numeric" class="pin" data-pin="${esc(room.id)}" data-out="people" value="${rec.people||0}" ${dis} aria-label="Số người ở phòng ${esc(room.id)}" title="Gõ số người ở rồi Enter"><button data-act="ppl" data-room="${esc(room.id)}" data-d="1" aria-label="Thêm một người" ${dis}>+</button></div><span class="muted sm nowrap">người ở</span></div>
     <div class="rtot"><div class="muted sm nowrap">Phòng <span class="mono" data-out="rent">${money(c.rent)}</span></div><div class="tot nowrap"><span data-out="total">${money(c.total)}</span>đ</div></div>
     <button class="btn sm rdet" data-act="detail" data-room="${esc(room.id)}">Chi tiết</button>
     <div data-flags class="stack rflags" style="gap:6px">${flagsHTML(flagsOf(k,room))}</div><div class="sm" data-exnote style="grid-column:1/-1">${exNoteHTML(room,rec,m)}</div></article>`;
@@ -966,7 +969,7 @@ function refreshEntryHead(){
 function refreshCard(id){
   const k=UI.month,m=DB.months[k],room=roomById(id),rec=m.recs[id];if(!room||!rec)return;const c=calc(room,rec,m);
   const card=$(`[data-card="${CSS.escape(id)}"]`);
-  if(card){const set=(o,t)=>{const e=$(`[data-out="${o}"]`,card);if(e)e.textContent=t};
+  if(card){const set=(o,t)=>{const e=$(`[data-out="${o}"]`,card);if(e){if(e.tagName==='INPUT'){if(document.activeElement!==e)e.value=t}else e.textContent=t}};
     set('eUse',c.eUse);set('eAmt',money(c.eAmt)+'đ');set('wUse',c.wUse);set('wAmt',money(c.wAmt)+'đ');set('total',money(c.total));set('rent',money(c.rent));set('people',rec.people||0);
     $('[data-flags]',card).innerHTML=flagsHTML(flagsOf(k,room));{const en=$('[data-exnote]',card);if(en)en.innerHTML=exNoteHTML(room,rec,m)}card.classList.toggle('done',rec.eNew!=null&&rec.wNew!=null)}
   const dm=$(`[data-dsum="${CSS.escape(id)}"]`);
@@ -1023,7 +1026,7 @@ function vTable(){
   const rows=rooms.map(r=>{const rec=m.recs[r.id],c=calc(r,rec,m);
     return `<tr><td class="l stk1"><b class="mono">${esc(r.id)}</b></td><td class="l">${esc(r.tenant.name)}</td>
     <td class="num e">${rec.eOld??''}</td><td class="num e">${rec.eNew??''}</td><td class="num e">${c.eUse}</td><td class="num w">${rec.wOld??''}</td><td class="num w">${rec.wNew??''}</td><td class="num w">${c.wUse}</td>
-    <td class="num">${money(c.eAmt)}</td><td class="num">${money(c.wAmt)}</td><td class="num">${rec.people||0}</td><td class="num">${money(c.rent)}</td><td class="num">${money(rec.trash)}</td><td class="num c-int">${money(rec.internet)}</td><td class="num c-cab">${money(rec.cable)}</td><td class="num">${money(rec.anqp)}</td>
+    <td class="num">${money(c.eAmt)}</td><td class="num">${money(c.wAmt)}</td><td class="num"><input type="text" inputmode="numeric" class="pin pin-t" data-pin="${esc(r.id)}" value="${rec.people||0}" ${dis} aria-label="Số người ở phòng ${esc(r.id)}" title="Gõ số người ở rồi Enter${exemptOf(r,rec,m)?` · miễn phụ thu ${exemptOf(r,rec,m)} người ngoài tuổi lao động`:''}">${exemptOf(r,rec,m)?`<div class="muted sm" style="font-size:10px;white-space:nowrap">miễn ${exemptOf(r,rec,m)}</div>`:''}</td><td class="num">${money(c.rent)}</td><td class="num">${money(rec.trash)}</td><td class="num c-int">${money(rec.internet)}</td><td class="num c-cab">${money(rec.cable)}</td><td class="num">${money(rec.anqp)}</td>
     <td class="num c-debt ${rec.debt<0?'pos':rec.debt>0?'neg':''}" data-act="debtmgr" data-room="${esc(r.id)}" style="cursor:pointer" title="${esc(rec.debtNote?rec.debtNote+' · ':'')}Bấm để nhập nợ tháng trước">${money(rec.debt)}</td><td class="num c-tt">${money(rec.tamtru)}</td><td class="num"><b>${money(c.total)}</b></td>
     <td><button class="btn sm ghost" data-act="detail" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button></td></tr>`}).join('');
   const sum=f=>rooms.reduce((a,r)=>a+f(m.recs[r.id]),0);
@@ -3076,16 +3079,22 @@ document.addEventListener('input',e=>{
   const end=()=>{if(!drag)return;const n=drag.seen.size;drag=null;if(n)render()};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 })();
+function setPeopleVal(id,v){ /* chỉnh số người ở; ở tháng mới nhất thì lưu làm mặc định cho các tháng sau */
+  const k=UI.month,m=DB.months[k],rec=m&&m.recs[id],rm=roomById(id);if(!rec||m.locked)return;
+  v=Math.max(0,Math.min(99,parseInt(String(v).replace(/\D/g,''),10)||0));rec.people=v;
+  if(rm&&k===monthKeys().pop()){if(rm.occupants!==v)toast(`Phòng ${id}: ${v} người, áp dụng cho các tháng sau`);rm.occupants=v}
+  else toast(`Phòng ${id}: ${v} người (chỉ tháng này)`)}
 let saveT=null;function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;save()},400)}
 function flushAll(){if(saveT){clearTimeout(saveT);saveT=null;save()}clearTimeout(persistTimer);persistLocal();Sync.flush()}
 function payListOnly(){const d=document.createElement('div');d.innerHTML=vPay();return $('#payList',d).innerHTML}
-document.addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('meter')&&!t.classList.contains('old')){const v0=t.value;setTimeout(()=>{if(document.activeElement===t&&t.value===v0){try{t.select()}catch(x){}}},0)}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('pin')){setTimeout(()=>{try{t.select()}catch(_){}},0)}if(t.classList&&t.classList.contains('meter')&&!t.classList.contains('old')){const v0=t.value;setTimeout(()=>{if(document.activeElement===t&&t.value===v0){try{t.select()}catch(x){}}},0)}});
 document.addEventListener('focusout',e=>{
   const t=e.target;prunePoll();
   if(t.dataset&&t.dataset.money&&t.tagName==='INPUT'&&!t.dataset.set&&!t.dataset.m){const v=parseInt0(t.value);t.value=v==null?'':money(v)}
 });
 document.addEventListener('change',e=>{
   const t=e.target,c=t.dataset.change;
+  if(t.dataset&&t.dataset.pin){const id=t.dataset.pin;setPeopleVal(id,t.value);const rc=DB.months[UI.month]&&DB.months[UI.month].recs[id];if(rc)t.value=rc.people||0;if(UI.view==='table'){save();render()}else{refreshCard(id);scheduleSave()}return}
   if(t.dataset.set){const k=t.dataset.set;const v=t.dataset.t==='n'?(parseInt0(t.value)||0):t.value;DB.settings[k]=v;if(k==='bankBin'){const b=BANKS.find(x=>x.bin===v);if(b&&!DB.settings.bankName)DB.settings.bankName=b.name}if(t.dataset.t==='n')t.value=money(v);save();if(k==='bankBin'||k==='qrOn'||k==='qrContent')render();if(k==='propertyName')renderChrome();return}
   if(t.dataset.m&&!t.dataset.room){const m=DB.months[UI.month];if(m.locked&&!/^recon\./.test(t.dataset.m))return;const isNum=t.dataset.money||t.classList.contains('meter');
     const v=t.type==='date'||t.type==='month'?t.value:parseInt0(t.value);
@@ -3198,7 +3207,7 @@ document.addEventListener('click',async e=>{
    case 'gorecon':UI.month=el.dataset.m;CFG.month=UI.month;UI.view='recon';CFG.view='recon';saveCfg();render();window.scrollTo(0,0);break;
    case 'copyremind':{m.reminded=m.reminded||{};m.reminded[el.dataset.room]=todayISO();save();copyText(remindText(UI.month,el.dataset.room));break}
    case 'pfilter':UI.payFilter=el.dataset.v;render();break;
-   case 'ppl':{const rec=m.recs[id];if(m.locked)break;rec.people=Math.max(0,(rec.people||0)+(+el.dataset.d));{const rm=roomById(id);if(rm&&UI.month===monthKeys().pop()){if(rm.occupants!==rec.people)toast(`Phòng ${id}: ${rec.people} người, áp dụng cho các tháng sau`);rm.occupants=rec.people}}refreshCard(id);scheduleSave();break}
+   case 'ppl':{const rec=m.recs[id];if(m.locked)break;setPeopleVal(id,(rec.people||0)+(+el.dataset.d));refreshCard(id);scheduleSave();break}
    case 'detail':detailModal(id);break;
    case 'recalcdebt':{const rec=m.recs[id];rec.debt=debtFromPrev(UI.month,id);save();detailModal(id);toast('Đã tính lại nợ từ tháng trước: '+money(rec.debt)+'đ');break}
    case 'pay':payModal(id);break;
