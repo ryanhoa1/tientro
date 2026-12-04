@@ -531,7 +531,39 @@ function extraExempt(room,people,m){ /* người thứ 3 trở đi: ai ngoài tu
   cand.forEach(p=>{const w=workAge(p);if(w===false)out.ex.push(p);else if(w===null)out.unk.push(p)});
   out.n=out.ex.length;return out}
 const exemptOf=(room,rec,m)=>rec.exempt!=null?rec.exempt:(m.locked?0:extraExempt(room,rec.people,m).n);
+const headCount=r=>peopleOf(r).filter(p=>p.name||p.idNo).length;
+const latestKey=()=>monthKeys().pop();
+function syncRoomPeople(r,n,k){ /* đặt số người của phòng theo danh sách người ở */
+  k=k||UI.month;const m=DB.months[k];if(m&&!m.locked&&m.recs[r.id])m.recs[r.id].people=n;
+  if(!k||k===latestKey()){r.occupants=n;delete r.occManual}}
+function ppMismatch(k){ /* phòng đang thuê có số người khác danh sách người ở */
+  k=k||UI.month||latestKey();const m=DB.months[k],late=k===latestKey(),out=[];
+  DB.rooms.filter(r=>r.status==='occupied').forEach(r=>{const hc=headCount(r);if(!hc)return;const rec=m&&m.recs[r.id],
+    badRec=!!(rec&&!m.locked&&hc!==(rec.people||0)),badOcc=late&&hc!==(r.occupants||0);
+    if(badRec||badOcc)out.push({r,hc,occ:r.occupants||0,mp:rec?(rec.people||0):null,badRec,badOcc,rec})});
+  return out}
+function ppBanner(){
+  const L=ppMismatch();if(!L.length)return '';
+  const ex=L.slice(0,3).map(x=>`${esc(x.r.id)}: danh sách ${x.hc}, đang tính ${x.mp!=null&&x.badRec?x.mp:x.occ}`).join(' · ');
+  return `<div class="banner">${icon('alert',20)}<div class="grow"><b>${L.length} phòng có số người khác danh sách Người ở &amp; tạm trú</b> <span class="muted sm">(${ex}${L.length>3?'…':''})</span></div><button class="btn primary" data-act="ppaudit">Kiểm tra &amp; đồng bộ</button></div>`}
+function ppAuditModal(){
+  const k=UI.month||latestKey(),m=DB.months[k],L=ppMismatch(k);
+  const rows=L.map((x,i)=>{const r=x.r,rec=x.rec,cur=rec?calc(r,rec,m).rent:null,nw=rec&&!m.locked?rentAuto(r,x.hc,m,extraExempt(r,x.hc,m).n):null;
+    return `<tr><td><input type="checkbox" class="ppa" data-room="${esc(r.id)}" checked aria-label="Chọn phòng ${esc(r.id)}"></td><td class="l"><b class="mono">${esc(r.id)}</b></td>
+    <td class="l">${esc(peopleOf(r).filter(p=>p.name||p.idNo).map(p=>p.name||'(chưa tên)').join(', '))} <b>(${x.hc})</b></td><td class="num">${x.occ}</td><td class="num">${x.mp==null?'–':x.mp}</td>
+    <td class="num">${cur==null?'–':money(cur)}${nw!=null&&nw!==cur?` → <b>${money(nw)}</b>`:''}</td></tr>`}).join('');
+  openModal('Kiểm tra số người ở',`<p class="muted sm" style="margin:0 0 8px">Đối chiếu danh sách <b>Người ở &amp; tạm trú</b> với số người đang tính tiền (mặc định của phòng và ${monthLabel(k).toLowerCase()}). Chọn phòng muốn đồng bộ theo danh sách. Phòng không chọn giữ nguyên số đang nhập tay.</p>
+    ${L.length?`<div class="tw" style="max-height:56vh;overflow:auto"><table id="ppaForm"><thead><tr><th></th><th class="l">Phòng</th><th class="l">Danh sách người ở</th><th>Mặc định phòng</th><th>Tháng này</th><th>Tiền phòng</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>Số người ở mọi phòng đã khớp với danh sách.</p>'}`,
+    `<button class="btn" data-act="mclose">${L.length?'Hủy':'Đóng'}</button>${L.length?`<button class="btn primary" data-act="ppauditapply">Đồng bộ các phòng đã chọn</button>`:''}`,{wide:true})}
+function ppAuditApply(){
+  const k=UI.month||latestKey();let n=0;
+  $$('#ppaForm .ppa:checked').forEach(c=>{const r=roomById(c.dataset.room);if(r){syncRoomPeople(r,headCount(r),k);n++}});
+  save();closeModal(true);render();toast(n?`Đã đồng bộ số người của ${n} phòng theo danh sách`:'Chưa chọn phòng nào')}
 function exNoteHTML(room,rec,m){
+  const o=[],hc=headCount(room);
+  if(!m.locked&&room.status==='occupied'&&hc>0&&hc!==(rec.people||0))o.push(`<span style="color:var(--warn)">Danh sách người ở có ${hc} người, đang tính ${rec.people||0}. <button class="btn sm ghost" data-act="syncppl" data-room="${esc(room.id)}">Đồng bộ ${hc}</button></span>`);
+  const c=exNoteCore(room,rec,m);if(c)o.push(c);return o.join('<br>')}
+function exNoteCore(room,rec,m){
   if(room.rentMode==='fixed'||(rec.people||0)<=m.prices.freePeople)return '';
   const nm=p=>esc(p.name||'(chưa tên)')+(ageOf(p.dob)!=null?' '+ageOf(p.dob)+' tuổi':'');
   if(rec.exempt!=null||m.locked)return exemptOf(room,rec,m)?`<span class="muted">Miễn phụ thu ${exemptOf(room,rec,m)} người ngoài tuổi lao động</span>`:'';
@@ -598,7 +630,7 @@ function lastRecBefore(roomId,k){const ks=monthKeys().filter(x=>x<k).reverse();f
 function newRec(room,k,carryDebt){
   const pr=lastRecBefore(room.id,k);
   return {eOld:pr?(pr.eNew!=null?pr.eNew:pr.eOld):null,eNew:null,wOld:pr?(pr.wNew!=null?pr.wNew:pr.wOld):null,wNew:null,
-    people:room.occupants||1,rent:null,trash:room.trash||0,internet:room.internet||0,cable:room.cable||0,anqp:room.anqp||0,debt:carryDebt||0,tamtru:0,note:''};
+    people:(!room.occManual&&headCount(room)>0)?headCount(room):(room.occupants||1),rent:null,trash:room.trash||0,internet:room.internet||0,cable:room.cable||0,anqp:room.anqp||0,debt:carryDebt||0,tamtru:0,note:''};
 }
 function debtFromPrev(k,roomId){
   const pk=prevKey(k);if(!pk)return 0;const pm=DB.months[pk],rec=pm.recs[roomId];if(!rec)return 0;
@@ -813,7 +845,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.32 · Ô nhập số người ở</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.33 · Đồng bộ số người ở</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -955,7 +987,7 @@ function entryList(k){
 }
 function vEntry(){
   const k=UI.month,m=DB.months[k];
-  return `${m.locked?`<div class="banner">${icon('lock',20)}<div class="grow">Tháng này đã chốt nên không sửa được số liệu. Bấm <b>Mở khóa</b> nếu cần chỉnh.</div><button class="btn" data-act="unlock">Mở khóa</button></div>`:''}
+  return `${ppBanner()}${m.locked?`<div class="banner">${icon('lock',20)}<div class="grow">Tháng này đã chốt nên không sửa được số liệu. Bấm <b>Mở khóa</b> nếu cần chỉnh.</div><button class="btn" data-act="unlock">Mở khóa</button></div>`:''}
   <div class="card"><div class="row sp"><div style="flex:1;min-width:200px"><div class="row sp"><b data-kpi="progtxt"></b><span class="muted sm">Gõ số mới rồi nhấn Enter để sang ô kế tiếp</span></div><div class="bar"><i data-kpi="progbar" style="width:0"></i></div></div>
     <div class="tools"><div class="seg" role="group" aria-label="Lọc phòng">${[['all','Tất cả'],['todo','Chưa nhập'],['flag','Cần kiểm tra']].map(([v,l])=>`<button data-act="efilter" data-v="${v}" aria-pressed="${UI.entryFilter===v}">${l}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Kiểu hiển thị">${[['rows','Dòng'],['cards','Thẻ']].map(([v,l])=>`<button data-act="eview" data-v="${v}" aria-pressed="${entryMode()===v}">${l}</button>`).join('')}</div>
@@ -1026,13 +1058,13 @@ function vTable(){
   const rows=rooms.map(r=>{const rec=m.recs[r.id],c=calc(r,rec,m);
     return `<tr><td class="l stk1"><b class="mono">${esc(r.id)}</b></td><td class="l">${esc(r.tenant.name)}</td>
     <td class="num e">${rec.eOld??''}</td><td class="num e">${rec.eNew??''}</td><td class="num e">${c.eUse}</td><td class="num w">${rec.wOld??''}</td><td class="num w">${rec.wNew??''}</td><td class="num w">${c.wUse}</td>
-    <td class="num">${money(c.eAmt)}</td><td class="num">${money(c.wAmt)}</td><td class="num"><input type="text" inputmode="numeric" class="pin pin-t" data-pin="${esc(r.id)}" value="${rec.people||0}" ${dis} aria-label="Số người ở phòng ${esc(r.id)}" title="Gõ số người ở rồi Enter${exemptOf(r,rec,m)?` · miễn phụ thu ${exemptOf(r,rec,m)} người ngoài tuổi lao động`:''}">${exemptOf(r,rec,m)?`<div class="muted sm" style="font-size:10px;white-space:nowrap">miễn ${exemptOf(r,rec,m)}</div>`:''}</td><td class="num">${money(c.rent)}</td><td class="num">${money(rec.trash)}</td><td class="num c-int">${money(rec.internet)}</td><td class="num c-cab">${money(rec.cable)}</td><td class="num">${money(rec.anqp)}</td>
+    <td class="num">${money(c.eAmt)}</td><td class="num">${money(c.wAmt)}</td><td class="num"><input type="text" inputmode="numeric" class="pin pin-t" data-pin="${esc(r.id)}" value="${rec.people||0}" ${dis} aria-label="Số người ở phòng ${esc(r.id)}" title="Gõ số người ở rồi Enter${exemptOf(r,rec,m)?` · miễn phụ thu ${exemptOf(r,rec,m)} người ngoài tuổi lao động`:''}">${exemptOf(r,rec,m)?`<div class="muted sm" style="font-size:10px;white-space:nowrap">miễn ${exemptOf(r,rec,m)}</div>`:''}${(!m.locked&&headCount(r)>0&&headCount(r)!==(rec.people||0))?`<div data-act="syncppl" data-room="${esc(r.id)}" role="button" tabindex="0" style="font-size:10px;white-space:nowrap;color:var(--warn);cursor:pointer;font-weight:600" title="Danh sách người ở có ${headCount(r)} người. Bấm để đồng bộ">DS ${headCount(r)} ↺</div>`:''}</td><td class="num">${money(c.rent)}</td><td class="num">${money(rec.trash)}</td><td class="num c-int">${money(rec.internet)}</td><td class="num c-cab">${money(rec.cable)}</td><td class="num">${money(rec.anqp)}</td>
     <td class="num c-debt ${rec.debt<0?'pos':rec.debt>0?'neg':''}" data-act="debtmgr" data-room="${esc(r.id)}" style="cursor:pointer" title="${esc(rec.debtNote?rec.debtNote+' · ':'')}Bấm để nhập nợ tháng trước">${money(rec.debt)}</td><td class="num c-tt">${money(rec.tamtru)}</td><td class="num"><b>${money(c.total)}</b></td>
     <td><button class="btn sm ghost" data-act="detail" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button></td></tr>`}).join('');
   const sum=f=>rooms.reduce((a,r)=>a+f(m.recs[r.id]),0);
   const mm=(path,v,cls='numin',extra='')=>`<input type="text" inputmode="numeric" class="${cls}" data-m="${path}" data-money="1" value="${v==null?'':money(v)}" ${dis} ${extra}>`;
   const P=m.prices;
-  return `<div class="tools"><span class="muted grow">${rooms.length} phòng · ${monthLabel(k)}${m.locked?' · đã chốt':''}</span><button class="btn" data-act="debtmgr" title="Nhập nợ / dư của tháng trước để cấn trừ vào tháng này">${icon('edit',16)}Nhập nợ tháng trước</button><button class="btn" data-act="exportxlsx">${icon('down',16)}Xuất Excel</button></div>
+  return `${ppBanner()}<div class="tools"><span class="muted grow">${rooms.length} phòng · ${monthLabel(k)}${m.locked?' · đã chốt':''}</span><button class="btn" data-act="debtmgr" title="Nhập nợ / dư của tháng trước để cấn trừ vào tháng này">${icon('edit',16)}Nhập nợ tháng trước</button><button class="btn" data-act="exportxlsx">${icon('down',16)}Xuất Excel</button></div>
   <div class="tw fit ${rooms.some(r=>m.recs[r.id].internet)?'':'h-int'} ${rooms.some(r=>m.recs[r.id].cable)?'':'h-cab'} ${rooms.some(r=>m.recs[r.id].tamtru)?'':'h-tt'} ${rooms.some(r=>m.recs[r.id].debt)?'':'h-debt'}"><table><thead><tr><th class="l stk1">Phòng</th><th class="l">Họ và tên</th><th>Điện cũ</th><th>Điện mới</th><th>kWh</th><th>Nước cũ</th><th>Nước mới</th><th>m³</th><th>Tiền điện</th><th>Tiền nước</th><th>Người</th><th>Tiền phòng</th><th>Rác</th><th class="c-int">Internet</th><th class="c-cab">Cáp TV</th><th>ANQP</th><th class="c-debt">Nợ trước</th><th class="c-tt">Tạm trú</th><th>Tổng tháng</th><th></th></tr></thead>
   <tbody>${rows}</tbody><tfoot><tr><td class="l stk1">TỔNG</td><td></td><td></td><td></td><td class="num">${money(s.eUse)}</td><td></td><td></td><td class="num">${money(s.wUse)}</td><td class="num">${money(s.eAmt)}</td><td class="num">${money(s.wAmt)}</td><td></td><td class="num">${money(s.rent)}</td><td class="num">${money(sum(x=>x.trash))}</td><td class="num c-int">${money(sum(x=>x.internet))}</td><td class="num c-cab">${money(sum(x=>x.cable))}</td><td class="num">${money(sum(x=>x.anqp))}</td><td class="num c-debt">${money(s.debt)}</td><td class="num c-tt">${money(s.tamtru)}</td><td class="num">${money(s.billed)}</td><td></td></tr></tfoot></table></div>
   <div class="grid g2">
@@ -1399,7 +1431,7 @@ function pplMobHTML(list,byRoom){
 function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.tt.lv==='none').length,ns=d.all.filter(x=>isStu(x.p)&&isMinor(x.p)).length,nm=d.all.filter(x=>isMinor(x.p)).length;return `${d.all.length} người ở · ${n} cần chú ý · ${nn} chưa nhập hạn tạm trú · ${nm} dưới 18 tuổi · ${d.all.filter(x=>!phoneDigits(x.p.phone)).length} chưa có SĐT · cảnh báo trước ${RES_WARN()} ngày`+(d.list.length!==d.all.length?` · đang hiện ${d.list.length}`:'')}
 function vPeople(){
   const d=pplData(),{f,so,list}=d,nDup=findDupGroups().length;
-  return `<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
+  return `${ppBanner()}<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
     <button class="btn primary" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
   <div class="tools ppl-bar"><input type="search" id="pplQ" placeholder="Tìm phòng, tên, CCCD, SĐT, biển số xe" value="${esc(UI.peopleQ||'')}" aria-label="Tìm người ở" class="grow">
     <select data-change="peoplesort" aria-label="Sắp xếp" style="width:auto"><option value="room" ${so==='room'?'selected':''}>Xếp theo phòng</option><option value="expiry" ${so==='expiry'?'selected':''}>Hết hạn trước</option></select>
@@ -1509,7 +1541,7 @@ function applyPeoplePlan(plan,opt){
       if(r.plate)t.plate=r.plate;
       if(r.note&&!t.note)t.note=r.note;
     });
-    if(opt.occ&&total>0)room.occupants=total;
+    {const hc=headCount(room);if(hc>0&&(opt.occ||!room.occManual))syncRoomPeople(room,hc,latestKey())}
   });
 }
 /* ---------- Gộp người trùng (cùng phòng) ---------- */
@@ -1539,7 +1571,7 @@ function mergeDupGroups(gs){
       if(!p.rep){(del.get(room)||del.set(room,new Set()).get(room)).add(p.i)}n++;
     });
   });
-  del.forEach((set,room)=>{room.members=room.members.filter((_,i)=>!set.has(i))});
+  del.forEach((set,room)=>{room.members=room.members.filter((_,i)=>!set.has(i));const hc=headCount(room);if(hc>0&&!room.occManual)syncRoomPeople(room,hc,latestKey())});
   return n;
 }
 function dupModal(){
@@ -1888,7 +1920,7 @@ function vRooms(){
     <div class="full"><div>${esc(r.tenant.name)||'<span class="muted">Phòng trống</span>'}</div><div class="muted sm">${esc(r.tenant.phone||'')}${r.tenant.idNo?` · CCCD ${esc(r.tenant.idNo)}`:''}</div>${r.status==='occupied'?roomResLine(r):''}</div>
     <div><span class="cell-l">Ngày thuê</span>${fmtDate(r.tenant.moveIn)||'–'}<div class="muted sm">${monthsSince(r.tenant.moveIn)}</div></div>
     <div class="num right"><span class="cell-l">Tiền cọc</span>${r.tenant.deposit?money(r.tenant.deposit):'–'}</div>
-    <div class="sm"><span class="cell-l">Tiền phòng</span>${ruleText(r)}</div><div class="num right"><span class="cell-l">Người</span>${r.status==='occupied'?r.occupants:'–'}</div>
+    <div class="sm"><span class="cell-l">Tiền phòng</span>${ruleText(r)}</div><div class="num right"><span class="cell-l">Người</span>${r.status==='occupied'?r.occupants+(headCount(r)>0&&headCount(r)!==r.occupants?` <span style="color:var(--warn);font-size:11px" title="Danh sách người ở có ${headCount(r)} người">(DS ${headCount(r)})</span>`:''):'–'}</div>
     <div><span class="chip ${r.status==='occupied'?'ok':''}">${r.status==='occupied'?'Đang thuê':'Trống'}</span></div>
     <div class="row full" style="gap:5px;justify-content:flex-end">${r.status==='occupied'?`<button class="btn sm" data-act="memquick" data-room="${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}Người</button>`:''}<button class="btn sm" data-act="roomedit" data-room="${esc(r.id)}">${icon('edit',14)}Sửa</button>${r.status==='occupied'?`<button class="btn sm" data-act="moveout" data-room="${esc(r.id)}">Trả phòng</button>`:''}</div></div>`).join('');
   const hist=DB.history.slice().reverse().map(h=>`<tr><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l">${esc(h.name)}${(h.members||[]).length?` <span class="muted sm">+ ${h.members.length} người ở cùng</span>`:''}</td><td>${fmtDate(h.moveIn)||'–'}</td><td>${fmtDate(h.moveOut)}</td><td class="num">${money(h.deposit)}</td><td class="num">${money(h.refund)}${h.settle&&h.settle.collect>0?`<div class="sm" style="color:var(--bad)">khách trả ${money(h.settle.collect)}</div>`:''}</td><td class="l">${esc(h.note||'')}${h.settle?`<div class="muted sm">Quyết toán ${esc(monthLabel(h.settle.month).toLowerCase())}: ${money(h.settle.total)}đ${h.settle.prorate?' ('+h.settle.days+'/'+h.settle.dim+' ngày)':''}</div>`:''}</td></tr>`).join('');
@@ -3082,7 +3114,7 @@ document.addEventListener('input',e=>{
 function setPeopleVal(id,v){ /* chỉnh số người ở; ở tháng mới nhất thì lưu làm mặc định cho các tháng sau */
   const k=UI.month,m=DB.months[k],rec=m&&m.recs[id],rm=roomById(id);if(!rec||m.locked)return;
   v=Math.max(0,Math.min(99,parseInt(String(v).replace(/\D/g,''),10)||0));rec.people=v;
-  if(rm&&k===monthKeys().pop()){if(rm.occupants!==v)toast(`Phòng ${id}: ${v} người, áp dụng cho các tháng sau`);rm.occupants=v}
+  if(rm&&k===monthKeys().pop()){const hc=headCount(rm);if(rm.occupants!==v)toast(`Phòng ${id}: ${v} người, áp dụng cho các tháng sau`+(hc>0&&hc!==v?` (danh sách người ở có ${hc} người)`:''));rm.occupants=v;if(hc>0&&hc!==v)rm.occManual=true;else delete rm.occManual}
   else toast(`Phòng ${id}: ${v} người (chỉ tháng này)`)}
 let saveT=null;function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;save()},400)}
 function flushAll(){if(saveT){clearTimeout(saveT);saveT=null;save()}clearTimeout(persistTimer);persistLocal();Sync.flush()}
@@ -3145,6 +3177,9 @@ document.addEventListener('click',async e=>{
    case 'monthmgr':monthMgrModal();break;
    case 'phonemgr':UI.phoneOnlyMissing=null;phoneModal(el.dataset.scope||'cur');break;
    case 'phonesave':phoneSave();break;
+   case 'syncppl':{const r=roomById(id);if(r){const hc=headCount(r);if(hc>0){syncRoomPeople(r,hc,UI.month);save();render();toast(`Phòng ${id}: đã đồng bộ ${hc} người theo danh sách`)}}break}
+   case 'ppaudit':ppAuditModal();break;
+   case 'ppauditapply':ppAuditApply();break;
    case 'phone1':phone1Modal(id,+el.dataset.i);break;
    case 'phone1save':phone1Save();break;
    case 'greet':greetModal(el.dataset.src);break;
@@ -3370,13 +3405,15 @@ function saveRoom(oldId){
   const isNew=!oldId,id=isNew?$('#rid').value.trim().replace(/\s+/g,' ').toUpperCase():oldId;
   if(!id)return toast('Hãy nhập số phòng','bad');if(isNew&&roomById(id))return toast('Số phòng này đã tồn tại','bad');
   const g=i=>parseInt0($('#'+i).value)||0;
-  const r=isNew?{id,tenant:{}}:roomById(id);
+  const r=isNew?{id,tenant:{}}:roomById(id);const hc0=isNew?0:headCount(r),occ0=isNew?null:r.occupants;
   Object.assign(r,{type:$('#rtype').value,rentMode:$('#rmode').value,base:g('rbase'),fixed:g('rfixed'),trash:g('rtrash'),anqp:g('ranqp'),internet:g('rnet'),cable:g('rcable'),occupants:Math.max(0,g('rocc')),status:$('#rstatus').value});
   r.tenant=Object.assign({},r.tenant,{name:$('#tname').value.trim(),phone:$('#tphone').value.trim(),idNo:$('#tid').value.trim(),moveIn:$('#tdate').value,deposit:g('tdep'),note:$('#tnote').value.trim(),tt1:$('#ttf').value,tt2:$('#ttt').value,tv1:$('#tvf').value,tv2:$('#tvt').value,dob:$('#tdob').value,sex:$('#tsex').value,hk:$('#thk').value.trim(),hkOwner:$('#thko').value.trim(),group:$('#tgrp').value.trim(),ttPlace:$('#ttpl').value.trim(),plate:$('#tplate').value.trim().toUpperCase(),student:$('#tstu').value==='1',school:$('#tschool').value.trim()});
   r.members=$$('#memRows .memrow').map(row=>({name:$('.m-name',row).value.trim(),idNo:$('.m-id',row).value.trim(),tt1:$('.m-tt1',row).value,tt2:$('.m-tt2',row).value,tv1:$('.m-tv1',row).value,tv2:$('.m-tv2',row).value,dob:$('.m-dob',row).value,sex:$('.m-sex',row).value,hk:$('.m-hk',row).value.trim(),hkOwner:$('.m-hko',row).value.trim(),group:$('.m-grp',row).value.trim(),phone:$('.m-ph',row).value.trim(),ttPlace:$('.m-tpl',row).value.trim(),plate:$('.m-plate',row).value.trim().toUpperCase(),note:$('.m-note',row).value.trim(),student:$('.m-stu',row).checked,school:$('.m-school',row).value.trim()})).filter(x=>x.name||x.idNo||x.tt1||x.tt2||x.tv1||x.tv2);
-  const nPeople=1+r.members.length;
+  const lk=latestKey(),hc1=headCount(r);let syncMsg='';
+  if(r.status==='occupied'&&hc1>0&&hc1!==hc0){r.occupants=hc1;delete r.occManual;syncMsg=`Số người ở phòng ${id} đã cập nhật theo danh sách: ${hc1} người`;const mm=DB.months[lk];if(mm&&!mm.locked&&mm.recs[id])mm.recs[id].people=hc1}
+  else if(!isNew&&r.occupants!==occ0){if(hc1>0&&hc1!==r.occupants)r.occManual=true;else delete r.occManual;const mm=DB.months[lk];if(mm&&!mm.locked&&mm.recs[id])mm.recs[id].people=r.occupants}
   if(isNew)DB.rooms.push(r);sortRooms();syncRecs(UI.month);save();closeModal(true);render();toast(isNew?'Đã thêm phòng '+id:'Đã lưu phòng '+id);
-  if(r.members.length&&nPeople!==r.occupants)setTimeout(()=>toast(`Lưu ý: danh sách ghi ${nPeople} người nhưng “Số người ở mặc định” là ${r.occupants}. Chỉnh nếu cần tính phụ thu.`),600);
+  if(syncMsg)setTimeout(()=>toast(syncMsg),600);else if(hc1>0&&hc1!==r.occupants)setTimeout(()=>toast(`Lưu ý: danh sách ghi ${hc1} người nhưng số người tính tiền là ${r.occupants}.`),600);
 }
 
 function monthMgrModal(){
