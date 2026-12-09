@@ -234,7 +234,7 @@ svg.chart .b1{fill:var(--line2)}svg.chart .b2{fill:var(--accent)}
 .paper td.r{text-align:right;font-family:'IBM Plex Mono',monospace}.paper tr.tot td{font-weight:700}
 .paper .pay{margin:6px 0;display:grid;grid-template-columns:1fr auto;gap:2px 14px}
 .paper .pay b.big{font-size:15px}
-.paper .pay b.final{font-size:19px;color:#d00000;align-self:center;padding-top:4px;border-top:1.5px solid #d00000;margin-top:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper .pay b.r.final{font-size:24px;line-height:1.15}
+.paper .pay .finalbox{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding-top:4px;border-top:1.5px solid #d00000;color:#d00000}.paper .pay .finalbox b:first-child{font-size:13px}.paper .pay .finalbox b.mono{font-size:26px;line-height:1.1;white-space:nowrap;padding:2px 10px;background:#fff200;border-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .paper .payrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.paper .paycol{flex:1;min-width:0}
 .paper .qrbox{flex:none;width:112px;text-align:center;font-size:10px;line-height:1.25;color:#333}.paper .qrbox img{display:block;width:112px;height:112px}.paper .qrbox.okq{width:auto;align-self:center;font-size:12px;font-weight:700;color:#1b7f46}
 .paper .sig{display:flex;justify-content:space-around;text-align:center;margin-top:10px;min-height:70px;font-weight:600}
@@ -846,7 +846,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.36 · Phiếu báo: số tiền phải thanh toán</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.38 · Tô nổi số tiền phải thanh toán</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -1190,7 +1190,7 @@ function slipHTML(k,id){
       <tr class="tot"><td colspan="3" style="text-align:right">Tổng cộng</td><td class="r">${money(c.month)}</td></tr></tbody></table>
     <b>Phần thanh toán:</b>
     <div class="payrow"><div class="paycol"><div class="pay"><span>– Số tiền ${rec.debt<0?'trả dư':'còn nợ'} tháng trước${rec.debtNote?' ('+esc(rec.debtNote)+')':''}:</span><span class="r mono">${money(rec.debt)}</span><span>– Phải trả tháng này:</span><span class="r mono">${money(c.month)}</span><span>– Tiền giấy tạm trú:</span><span class="r mono">${money(rec.tamtru)}</span>
-      ${p.total?`<b>Cộng:</b><b class="r mono big">${money(total)}</b><span>Đã thanh toán (trả trước hạn):</span><span class="r mono">${money(p.total)}</span>`:''}<b class="final">SỐ TIỀN PHẢI THANH TOÁN:</b><b class="r mono final">${money(Math.max(0,left))}</b></div>
+      ${p.total?`<b>Cộng:</b><b class="r mono big">${money(total)}</b><span>Đã thanh toán (trả trước hạn):</span><span class="r mono">${money(p.total)}</span>`:''}<div class="finalbox"><b>SỐ TIỀN PHẢI THANH TOÁN:</b><b class="mono">${money(Math.max(0,left))}</b></div></div>
     ${bank}</div>${qr}</div>
     <div class="sig"><div>Quản lý Nhà trọ<small>${esc(S.manager)}</small></div><div>Người Trọ<small>(ký, ghi rõ họ tên)</small></div></div>
     <div class="foot">${esc(footer)}</div></div>`;
