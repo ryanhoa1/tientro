@@ -440,7 +440,7 @@ function download(name,text,type='application/json'){const a=document.createElem
 
 const ICON={
  wrench:'<path d="M14.5 6.5a4 4 0 00-5 5L3.5 17.5a1.8 1.8 0 002.5 2.5l6-6a4 4 0 005-5l-2.5 2.5-2.2-.5-.5-2.2z"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',gauge:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/><path d="M12 6v2M6 9l1.4 1.4M18 9l-1.4 1.4"/>',
- table:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h18M9 4v16"/>',wallet:'<path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7l13-3v3"/><circle cx="17" cy="13.5" r="1"/>',
+ bell:'<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21h4"/>',table:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h18M9 4v16"/>',wallet:'<path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7l13-3v3"/><circle cx="17" cy="13.5" r="1"/>',
  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',door:'<path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17"/><path d="M4 21h16"/><circle cx="14.5" cy="12.5" r=".8"/>',
  chart:'<path d="M4 20V5M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
  cloud:'<path d="M7 18a4 4 0 01-.5-7.97A5.5 5.5 0 0117 9.5 4.25 4.25 0 0116.5 18z"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
@@ -472,7 +472,7 @@ if(CFG.driver&&CFG.driver!=='fs'&&CFG.driver!=='gdrive'){CFG.driver=null;CFG.syn
 const saveCfg=()=>{try{localStorage.setItem('tientro.cfg',JSON.stringify(CFG))}catch(e){}};
 
 /* ---------- Dữ liệu ---------- */
-const DEFAULT_SETTINGS={remindOffsets:'-2,1,5',propertyName:'Nhà trọ Bùi Văn Hòa',address:'22C/20 KP. Bình Chuẩn 2, P. An Phú, TP.HCM',manager:'',phone:'',bankName:'',bankAcc:'',bankHolder:'',bankBin:'',qrOn:'1',qrContent:'Phong {room} tien phong thang {month}',
+const DEFAULT_SETTINGS={remindOffsets:'-2,1,5',remindStart:15,propertyName:'Nhà trọ Bùi Văn Hòa',address:'22C/20 KP. Bình Chuẩn 2, P. An Phú, TP.HCM',manager:'',phone:'',bankName:'',bankAcc:'',bankHolder:'',bankBin:'',qrOn:'1',qrContent:'Phong {room} tien phong thang {month}',
   elecPrice:3500,waterPrice:4000,pumpPrice:2500,trash:40000,anqp:4000,freePeople:2,extraPerson:100000,autoExempt:'1',workMin:18,workMaxM:0,workMaxF:0,dueDay:18,batches:3,
   noticeTitle:'THÔNG BÁO TIỀN PHÒNG TRỌ',noticeFooter:'Lưu ý: Anh/Chị vui lòng thanh toán tiền trọ trước ngày {dueDay} hàng tháng.\nCác trường hợp khó khăn vui lòng báo Chủ trọ.'};
 let DB=null;
@@ -806,6 +806,7 @@ const NAV=[
  {id:'entry',label:'Nhập số',icon:'gauge',title:'Nhập chỉ số điện nước'},
  {id:'table',label:'Bảng tính',icon:'table',title:'Bảng tính tháng'},
  {id:'pay',label:'Thu tiền',icon:'wallet',title:'Thu tiền'},
+ {id:'remind',label:'Nhắc nợ',icon:'bell',title:'Nhắc nợ tiền phòng'},
  {id:'recon',label:'Đối soát',icon:'scale',title:'Đối soát doanh thu'},
  {id:'notice',label:'Thông báo',icon:'file',title:'Thông báo tiền phòng'},
  {id:'rooms',label:'Phòng & khách',icon:'door',title:'Phòng & khách thuê'},
@@ -846,7 +847,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.38 · Mỗi đợt chỉ liệt kê phòng đã thu</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.40 · Mục Nhắc nợ (từ ngày 15)</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -863,7 +864,7 @@ function renderChrome(){
 function render(){
   if(syncRecs(UI.month))save();
   renderChrome();
-  const V={dash:vDash,entry:vEntry,table:vTable,pay:vPay,recon:vRecon,notice:vNotice,rooms:vRooms,people:vPeople,leave:vLeave,docs:vDocs,report:vReport,maint:vMaint,tax:vTax,settings:vSettings}[UI.view];
+  const V={dash:vDash,entry:vEntry,table:vTable,pay:vPay,remind:vRemind,recon:vRecon,notice:vNotice,rooms:vRooms,people:vPeople,leave:vLeave,docs:vDocs,report:vReport,maint:vMaint,tax:vTax,settings:vSettings}[UI.view];
   $('#view').classList.toggle('wide',UI.view==='table'||UI.view==='people'||UI.view==='leave'||UI.view==='tax');$('#view').innerHTML=`<div id="syncWarn">${syncWarn()}</div>`+V();
   $('#side').classList.remove('open');
   if(UI.view==='entry')refreshEntryHead();
@@ -2231,31 +2232,32 @@ function vReportMain(){
 
 /* ---------- Sổ thuế: doanh thu tiền phòng (v5.16) ---------- */
 const TAX_THRESHOLD=500000000;
-/* Tách từng lần thu thành "tiền phòng" (doanh thu tính thuế) và phần còn lại (điện, nước, rác, internet, tạm trú…).
-   Chạy theo chuỗi tháng để nợ cũ mang sang tháng sau vẫn giữ đúng phần tiền phòng của nó.
-   - Mặc định "theo tỷ lệ": mỗi lần thu, tiền phòng = số tiền × (tiền phòng phải thu ÷ tổng phiếu).
-   - "Ưu tiên tiền phòng": khách trả bao nhiêu thì trừ vào tiền phòng trước.
-   - Mỗi khoản thu có thể sửa tay (p.rentAmt) và khi đó app dùng đúng số đã sửa. */
+/* v5.39: DOANH THU TÍNH THUẾ CHỈ LÀ TIỀN PHÒNG.
+   Điện, nước, rác, internet, cáp, ANQP, tạm trú, nợ khác, tiền khách trả dư... KHÔNG tính.
+   Mỗi phòng/tháng có "tiền phòng phải thu" = tiền phòng của phiếu + phần tiền phòng còn nợ từ tháng trước.
+   Mỗi lần khách thu tiền được trừ vào tiền phòng trước, tối đa bằng tiền phòng còn thiếu; phần còn lại là khoản khác (không tính thuế).
+   Tổng tiền phòng tính thuế của một phòng/tháng không bao giờ vượt tiền phòng phải thu.
+   Mỗi khoản thu vẫn có thể sửa tay (p.rentAmt) và khi đó app dùng đúng số đã sửa. */
 function taxLedger(){
-  const mode=DB.settings.taxMode==='first'?'first':'prop',out=[],st={},ridx={};
+  const out=[],st={},ridx={};
   DB.rooms.forEach((r,i)=>ridx[r.id]=i);
   monthKeys().forEach(k=>{const m=DB.months[k];
     DB.rooms.forEach(r=>{
       const rec=m.recs[r.id];if(!rec){delete st[r.id];return}
-      const c=calc(r,rec,m),prev=st[r.id]||{rent:0,tot:0};
-      const debtRent=(rec.debt>0&&prev.tot>0)?rec.debt*Math.min(1,prev.rent/prev.tot):0;
-      const rentDue=c.rent+debtRent,total=c.total;
+      const c=calc(r,rec,m),prev=st[r.id]||{rent:0};
+      /* tiền phòng còn nợ từ tháng trước: không vượt số nợ đang mang sang */
+      const debtRent=rec.debt>0?Math.min(rec.debt,prev.rent):0;
+      const rentDue=Math.max(0,c.rent+debtRent);
       const pays=(m.payments[r.id]||[]).slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
-      let rentPaid=0,paid=0;
+      let rentPaid=0;
       pays.forEach(p=>{
         const amt=p.amount||0,man=p.rentAmt!=null&&p.rentAmt!=='';let rent;
         if(man)rent=Math.max(0,Math.min(amt,Math.round(+p.rentAmt)||0));
-        else if(mode==='first')rent=Math.max(0,Math.min(amt,Math.round(rentDue-rentPaid)));
-        else rent=total>0?Math.max(0,Math.round(Math.min(amt,amt*rentDue/total))):0;
-        rentPaid+=rent;paid+=amt;
+        else rent=Math.max(0,Math.min(amt,Math.round(rentDue-rentPaid)));
+        rentPaid+=rent;
         out.push({k,roomId:r.id,ri:ridx[r.id],name:(r.tenant&&r.tenant.name)||'',pid:p.id,date:p.date||'',method:p.method==='ck'?'ck':'tm',amount:amt,rent,other:amt-rent,manual:man,note:p.note||'',batch:p.batch||1});
       });
-      st[r.id]={rent:Math.max(0,rentDue-rentPaid),tot:Math.max(0,total-paid)};
+      st[r.id]={rent:Math.max(0,rentDue-rentPaid)};
     });
   });
   return out;
@@ -2322,11 +2324,10 @@ function vTax(){
       <label class="f">Tính doanh thu vào tháng<select data-change="taxbasis"><option value="bill" ${T.basis!=='date'?'selected':''}>Của tháng phiếu (kỳ tiền phòng)</option><option value="date" ${T.basis==='date'?'selected':''}>Của tháng nhận tiền (theo ngày thu)</option></select></label>
       <label class="f">Hình thức<select data-change="taxmethod"><option value="all" ${T.method==='all'?'selected':''}>Cả chuyển khoản và tiền mặt</option><option value="ck" ${T.method==='ck'?'selected':''}>Chỉ chuyển khoản</option><option value="tm" ${T.method==='tm'?'selected':''}>Chỉ tiền mặt</option></select></label>
       <label class="f">Phòng<select data-change="taxroom">${roomOpts}</select></label>
-      <label class="f">Khi khách trả chưa đủ phiếu<select data-change="taxmode"><option value="prop" ${DB.settings.taxMode!=='first'?'selected':''}>Chia tiền phòng theo tỷ lệ</option><option value="first" ${DB.settings.taxMode==='first'?'selected':''}>Trừ vào tiền phòng trước</option></select></label>
     </div></div>
   <div class="card"><h2>Tổng hợp theo tháng</h2><div class="tw"><table><thead><tr><th class="l">Tháng</th><th>Số lượt thu</th><th>Qua chuyển khoản</th><th>Bằng tiền mặt</th><th>Doanh thu tiền phòng</th><th>Ngoài tiền phòng</th></tr></thead><tbody>${sm||'<tr><td class="l muted" colspan="6">Chưa chọn tháng.</td></tr>'}</tbody></table></div></div>
   <div class="card"><h2>Danh sách từng lần thu tiền phòng</h2><div class="tw"><table class="taxt"><thead><tr><th class="l">Ngày thu</th><th class="l">Kỳ</th><th class="l">Phòng</th><th class="l">Người thuê</th><th class="l">Hình thức</th><th>Tiền phòng (doanh thu)</th><th>Khách đã nộp</th><th>Ngoài tiền phòng</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
-    <p class="muted sm" style="margin:10px 0 0">Doanh thu chỉ tính <b>tiền phòng</b>; điện, nước, rác, internet, cáp, ANQP, tạm trú và tiền cọc không tính. Khi một lần khách nộp gộp cả phiếu, app tự tách phần tiền phòng; nếu khách trả thiếu thì tách theo cách bạn chọn ở trên. Nợ tháng trước được trả ở tháng sau vẫn giữ đúng phần tiền phòng của nợ đó. Bấm nút bút chì để sửa tay phần tiền phòng của từng lần thu.</p></div>
+    <p class="muted sm" style="margin:10px 0 0">Doanh thu chỉ tính <b>tiền phòng</b>; điện, nước, rác, internet, cáp, ANQP, tạm trú và tiền cọc không tính. Khi một lần khách nộp gộp cả phiếu, app tự tách phần tiền phòng: khách trả bao nhiêu thì trừ vào tiền phòng trước, tối đa bằng tiền phòng của phiếu; phần còn lại (điện, nước, rác, tạm trú, trả dư…) không tính vào doanh thu. Nợ tháng trước được trả ở tháng sau vẫn giữ đúng phần tiền phòng của nợ đó. Bấm nút bút chì để sửa tay phần tiền phòng của từng lần thu.</p></div>
   <div class="card"><h2>Đối chiếu ngưỡng doanh thu năm ${esc(ay)}</h2>
     <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b class="mono">${money(yrRev)}</b><span class="muted">/ ${money(TH)} đ</span><span class="chip ${yrRev>TH?'bad':(pct>=80?'warn':'ok')}">${yrRev>TH?'Vượt ngưỡng':pct+'%'}</span></div>
     <div style="height:8px;border-radius:6px;background:var(--surface2);margin:8px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${yrRev>TH?'var(--bad)':'var(--accent)'}"></div></div>
@@ -2472,7 +2473,7 @@ function vSettings(){
    <div class="card"><h2>Thông tin nhà trọ (in trên thông báo)</h2><div class="fg">${si('propertyName','Tên nhà trọ')}${si('manager','Người quản lý (ký tên)')}${si('address','Địa chỉ')}${si('phone','Điện thoại')}${si('bankName','Ngân hàng')}${si('bankAcc','Số tài khoản')}${si('bankHolder','Chủ tài khoản')}<label class="f">Ngân hàng (để tạo mã QR)<select data-set="bankBin" data-t="t"><option value="">— Chọn ngân hàng —</option>${BANKS.map(b=>`<option value="${b.bin}" ${S.bankBin===b.bin?'selected':''}>${b.name}</option>`).join('')}</select></label><label class="f">In mã QR thanh toán trên phiếu<select data-set="qrOn" data-t="t"><option value="1" ${S.qrOn!=='0'?'selected':''}>Có</option><option value="0" ${S.qrOn==='0'?'selected':''}>Không</option></select></label><label class="f full">Nội dung chuyển khoản trong QR (dùng {room} {month} {year} {name})<input type="text" data-set="qrContent" data-t="t" value="${esc(S.qrContent||'')}" maxlength="60"></label>
      <label class="f full">Tiêu đề thông báo<input type="text" data-set="noticeTitle" data-t="t" value="${esc(S.noticeTitle)}"></label>
      <label class="f full">Lời nhắc cuối phiếu (dùng {dueDay} cho ngày hạn)<textarea data-set="noticeFooter" data-t="t">${esc(S.noticeFooter)}</textarea></label></div></div>
-   <div class="card"><h2>Đơn giá mặc định cho tháng tạo mới</h2><div class="fg">${si('elecPrice','Giá điện (đ/kWh)','n')}${si('waterPrice','Giá nước (đ/m³)','n')}${si('pumpPrice','Giá điện máy bơm (đ/kWh)','n')}${si('trash','Tiền rác mặc định','n')}${si('anqp','Tiền ANQP mặc định','n')}${si('freePeople','Số người không phụ thu','n')}${si('extraPerson','Phụ thu mỗi người thêm','n')}<label class="f">Miễn phụ thu người ngoài tuổi lao động<select data-set="autoExempt" data-t="t"><option value="1" ${S.autoExempt!=='0'?'selected':''}>Tự động (theo ngày sinh)</option><option value="0" ${S.autoExempt==='0'?'selected':''}>Tắt, phụ thu mọi người</option></select></label>${si('workMin','Tuổi lao động từ (tuổi)','n')}${si('workMaxM','Đến tuổi nam (0 = theo luật)','n')}${si('workMaxF','Đến tuổi nữ (0 = theo luật)','n')}<p class="muted sm full" style="margin:0">Theo luật năm ${new Date().getFullYear()}: từ đủ ${DB.settings.workMin>0?DB.settings.workMin:18} tuổi đến ${fmtAgeM(retireMonths('Nam',new Date().getFullYear()))} (nam) / ${fmtAgeM(retireMonths('Nữ',new Date().getFullYear()))} (nữ). Chỉ áp dụng cho người thứ 3 trở đi có ngày sinh; chưa có ngày sinh thì vẫn tính phụ thu.</p>${si('dueDay','Hạn đóng tiền (ngày trong tháng)','n')}${si('batches','Số đợt thu tiền','n')}${si('remindOffsets','Ngày nhắc nợ so với hạn thu (vd -2,1,5)')}</div>
+   <div class="card"><h2>Đơn giá mặc định cho tháng tạo mới</h2><div class="fg">${si('elecPrice','Giá điện (đ/kWh)','n')}${si('waterPrice','Giá nước (đ/m³)','n')}${si('pumpPrice','Giá điện máy bơm (đ/kWh)','n')}${si('trash','Tiền rác mặc định','n')}${si('anqp','Tiền ANQP mặc định','n')}${si('freePeople','Số người không phụ thu','n')}${si('extraPerson','Phụ thu mỗi người thêm','n')}<label class="f">Miễn phụ thu người ngoài tuổi lao động<select data-set="autoExempt" data-t="t"><option value="1" ${S.autoExempt!=='0'?'selected':''}>Tự động (theo ngày sinh)</option><option value="0" ${S.autoExempt==='0'?'selected':''}>Tắt, phụ thu mọi người</option></select></label>${si('workMin','Tuổi lao động từ (tuổi)','n')}${si('workMaxM','Đến tuổi nam (0 = theo luật)','n')}${si('workMaxF','Đến tuổi nữ (0 = theo luật)','n')}<p class="muted sm full" style="margin:0">Theo luật năm ${new Date().getFullYear()}: từ đủ ${DB.settings.workMin>0?DB.settings.workMin:18} tuổi đến ${fmtAgeM(retireMonths('Nam',new Date().getFullYear()))} (nam) / ${fmtAgeM(retireMonths('Nữ',new Date().getFullYear()))} (nữ). Chỉ áp dụng cho người thứ 3 trở đi có ngày sinh; chưa có ngày sinh thì vẫn tính phụ thu.</p>${si('dueDay','Hạn đóng tiền (ngày trong tháng)','n')}${si('batches','Số đợt thu tiền','n')}${si('remindStart','Bắt đầu nhắc nợ từ ngày (trong tháng)','n')}${si('remindOffsets','Ngày nhắc nợ so với hạn thu (vd -2,1,5)')}</div>
      <p class="muted sm">Đổi ở đây không làm thay đổi các tháng đã tạo. Giá từng tháng chỉnh trong Bảng tính.</p></div></div>
   <div class="card"><h2>Sao lưu, khôi phục, nhập xuất</h2><div class="row">
      <button class="btn" data-act="exportjson">${icon('down',16)}Tải bản sao lưu (.json)</button><button class="btn" data-act="importjson">${icon('up',16)}Khôi phục từ tệp .json</button>
@@ -2733,13 +2734,16 @@ const isoAdd=(iso,n)=>{const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n
 const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 const dueISO=k=>`${k}-${pad(Math.min(DB.settings.dueDay||5,28))}`;
 function remindOffsets(){const t=String(DB.settings.remindOffsets==null?'-2,1,5':DB.settings.remindOffsets);const a=t.split(/[,;\s]+/).filter(Boolean).map(Number).filter(x=>Number.isFinite(x));return a.length?a.sort((x,y)=>x-y):[]}
-function remindSched(k){const due=dueISO(k),t=todayISO();const ds=remindOffsets().map(o=>isoAdd(due,o)).filter(d=>d<=t);return ds.length?ds[ds.length-1]:null}
+/* v5.40: nhắc nợ chỉ bắt đầu từ ngày remindStart (mặc định 15 dương lịch) của tháng; các mốc theo hạn thu chỉ tính nếu >= ngày bắt đầu */
+const remindStartISO=k=>`${k}-${pad(Math.min(Math.max(Math.round(+DB.settings.remindStart)||15,1),28))}`;
+const remindActive=k=>todayISO()>=remindStartISO(k);
+function remindSched(k){const st=remindStartISO(k),due=dueISO(k),t=todayISO();const ds=[st,...remindOffsets().map(o=>isoAdd(due,o))].filter(d=>d>=st&&d<=t).sort();return ds.length?ds[ds.length-1]:null}
 function pendingRemind(k){
   const sc=remindSched(k),m=DB.months[k];if(!sc||!m)return [];
   return remindList(null).filter(x=>(m.reminded&&m.reminded[x.r.id]||'')<sc);
 }
 function startRemindQueue(all){
-  const k=UI.month,m=DB.months[k];let L=remindList(null);
+  const k=UI.month,m=DB.months[k];if(!remindActive(k))return toast('Chưa đến kỳ nhắc nợ: bắt đầu từ ngày '+fmtDate(remindStartISO(k)));let L=remindList(null);
   if(!all){const p=pendingRemind(k);if(p.length)L=p}
   if(!L.length)return toast('Không có phòng nào còn thiếu tiền');
   UI.rq={ids:L.map(x=>x.r.id),i:0,done:0};remindStep();
@@ -3036,14 +3040,41 @@ function remindText(k,id){
     `- Tổng phải đóng: ${money(c.total)}đ`];
   if(p.total>0)L.push(`- Đã đóng: ${money(p.total)}đ`);
   L.push(`- Số tiền phải thanh toán: ${money(left)}đ`,`- Hạn đóng: ${fmtDate(due)}`);
+  {const od=daysBetween(due,todayISO());if(od>0)L.push(`- Đã quá hạn ${od} ngày`)}
   if(S.bankAcc)L.push(`Chuyển khoản: ${[S.bankName,S.bankAcc].filter(Boolean).join(' ')}${S.bankHolder?' - '+S.bankHolder:''}`,`Nội dung: ${qrContentText(k,id)}`);
   L.push('Cảm ơn anh/chị!');return L.join('\n');
+}
+
+/* ---------- Mục Nhắc nợ (v5.40) ---------- */
+function vRemind(){
+  const k=UI.month,m=DB.months[k];if(!m)return '<div class="card"><p class="muted">Chưa có dữ liệu tháng này.</p></div>';
+  const t=todayISO(),st=remindStartISO(k),due=dueISO(k),active=t>=st,L=remindList(null);
+  const pend=new Set(pendingRemind(k).map(x=>x.r.id)),sum=L.reduce((a,x)=>a+x.left,0),od=daysBetween(due,t);
+  const nxt=[st,...remindOffsets().map(o=>isoAdd(due,o))].filter(d=>d>t).sort()[0];
+  const nDone=L.filter(x=>(m.reminded||{})[x.r.id]).length;
+  const cards=L.map(x=>{const id=x.r.id,last=(m.reminded||{})[id]||'',ph=String(x.r.tenant.phone||'').replace(/\D/g,''),tx=remindText(k,id);
+    const chipH=!active?'<span class="chip">Chưa đến kỳ</span>':pend.has(id)?'<span class="chip warn">Đến lịch nhắc</span>':last?`<span class="chip ok">Đã nhắc ${esc(fmtDate(last))}</span>`:'<span class="chip">Chờ</span>';
+    const btn=active?`<button class="btn sm primary" data-act="copyremind" data-room="${esc(id)}">${icon('copy',14)}Sao chép</button>${ph?`<a class="btn sm" href="https://zalo.me/${ph}" target="_blank" rel="noopener">Mở Zalo</a><a class="btn sm" href="sms:${ph}?&body=${encodeURIComponent(tx)}">SMS</a>`:'<span class="muted sm">Chưa có SĐT</span>'}${last?`<button class="btn sm ghost" data-act="remindmark" data-room="${esc(id)}" data-off="1">Bỏ đánh dấu</button>`:`<button class="btn sm" data-act="remindmark" data-room="${esc(id)}">Đã nhắc</button>`}`:'<span class="muted sm">Các nút gửi mở từ ngày '+esc(fmtDate(st))+'</span>';
+    return `<div class="card" style="box-shadow:none;margin-bottom:8px"><div class="row" style="gap:8px;flex-wrap:wrap"><b class="mono">${esc(id)}</b><span class="grow">${esc(x.r.tenant.name||'')}</span>${chipH}<b class="mono neg">${money(x.left)}</b></div>
+      <details style="margin:6px 0"><summary class="muted sm" style="cursor:pointer">Xem nội dung tin nhắn</summary><pre style="white-space:pre-wrap;font:inherit;font-size:13px;margin:6px 0 0;padding:8px;background:var(--soft,#f3f6f5);border-radius:8px">${esc(tx)}</pre></details>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${btn}</div></div>`}).join('');
+  return `<div class="card"><h2>Nhắc nợ · ${monthLabel(k)}<span class="sp"></span>${active&&L.length>1?`<button class="btn sm primary" data-act="remindq">Nhắc lần lượt (phòng đến lịch)</button><button class="btn sm" data-act="remindq" data-all="1">Nhắc tất cả</button>`:''}</h2>
+    ${active?`<p class="muted" style="margin:0">Đã đến kỳ nhắc nợ (từ ${esc(fmtDate(st))}). Hạn thu ${esc(fmtDate(due))}${od>0?` · <b class="neg">quá hạn ${od} ngày</b>`:od===0?' · hôm nay là hạn thu':` · còn ${-od} ngày đến hạn`}.${nxt?` Mốc nhắc kế tiếp: <b>${esc(fmtDate(nxt))}</b>.`:''}</p>`
+    :`<div class="banner">${icon('alert',20)}<div class="grow"><b>Chưa đến kỳ nhắc nợ.</b> Việc nhắc nợ bắt đầu từ ngày <b>${esc(fmtDate(st))}</b> (đổi ở Cài đặt → “Bắt đầu nhắc nợ từ ngày”). Danh sách dưới đây là các phòng đang thiếu tiền để bạn xem trước.</div></div>`}</div>
+  <div class="grid g4 kpi-row">
+    <div class="card kpi"><span class="l">Phòng còn thiếu</span><span class="v ${L.length?'neg':'pos'}">${L.length}</span><span class="s">trong ${monthRooms(k).length} phòng</span></div>
+    <div class="card kpi"><span class="l">Tổng còn thiếu</span><span class="v ${sum?'neg':''}">${money(sum)}</span><span class="s">đồng</span></div>
+    <div class="card kpi"><span class="l">Đến lịch nhắc</span><span class="v">${active?pend.size:0}</span><span class="s">phòng chưa được nhắc ở mốc này</span></div>
+    <div class="card kpi"><span class="l">Đã nhắc</span><span class="v pos">${nDone}</span><span class="s">/ ${L.length} phòng</span></div></div>
+  <div class="card"><h2>Danh sách phòng còn thiếu tiền</h2>${cards||'<p class="muted">Không có phòng nào còn thiếu tiền.</p>'}
+    <p class="muted sm" style="margin:10px 0 0">Bấm “Sao chép” rồi dán vào Zalo (app tự ghi “đã nhắc” hôm nay), hoặc “Mở Zalo” / “SMS” nếu phòng có số điện thoại rồi bấm “Đã nhắc”. Nội dung tự lấy số tiền còn thiếu, hạn thu, số ngày quá hạn và tài khoản ngân hàng trong Cài đặt. Mốc nhắc tự động: ngày bắt đầu và các ngày lệch so với hạn thu (Cài đặt), chỉ tính từ ngày ${esc(fmtDate(st))} trở đi.</p></div>`;
 }
 function remindList(only){
   const k=UI.month,m=DB.months[k];
   return monthRooms(k).map(r=>{const c=calc(r,m.recs[r.id],m),p=paidOf(m,r.id);return {r,left:Math.round(c.total-p.total)}}).filter(x=>x.left>0&&(!only||x.r.id===only)).sort((a,b)=>b.left-a.left);
 }
 function remindModal(only){
+  if(!remindActive(UI.month))return toast('Chưa đến kỳ nhắc nợ: bắt đầu từ ngày '+fmtDate(remindStartISO(UI.month)));
   const L=remindList(only),k=UI.month;if(!L.length)return toast('Không có phòng nào còn thiếu tiền');
   openModal(only?`Nhắc nợ · phòng ${only}`:`Nhắc nợ · ${L.length} phòng`,
     (!only&&L.length>1?`<div style="margin-bottom:10px"><button class="btn primary" data-act="remindq" data-all="1">Nhắc lần lượt từng phòng</button></div>`:'')+`<p class="muted sm" style="margin-top:0">Bấm Sao chép rồi dán vào Zalo hoặc tin nhắn. Nội dung tự lấy số tiền còn thiếu, hạn thu và tài khoản ngân hàng đã nhập trong Cài đặt.</p>`+
@@ -3213,6 +3244,7 @@ document.addEventListener('click',async e=>{
    case 'efilter':UI.entryFilter=el.dataset.v;render();break;
    case 'go':{UI.view=el.dataset.v;if(el.dataset.pf!=null){UI.payFilter=el.dataset.pf;UI.payQ=''}if(el.dataset.ef!=null){UI.entryFilter=el.dataset.ef;UI.entryQ=''}CFG.view=UI.view;saveCfg();render();window.scrollTo(0,0);break}
    case 'pclear':UI.payFilter='all';UI.payQ='';render();break;
+   case 'remindmark':{m.reminded=m.reminded||{};if(el.dataset.off)delete m.reminded[el.dataset.room];else m.reminded[el.dataset.room]=todayISO();save();render();break}
    case 'remind':remindModal(el.dataset.room||null);break;
    case 'remindq':startRemindQueue(!!el.dataset.all);break;
    case 'rqdone':{const q=UI.rq;if(q){m.reminded=m.reminded||{};m.reminded[q.ids[q.i]]=todayISO();q.done++;q.i++;save();remindStep()}break}
@@ -3244,7 +3276,7 @@ document.addEventListener('click',async e=>{
    case 'rtab':UI.reportTab=el.dataset.v;render();window.scrollTo(0,0);break;
    case 'rephist':UI.reportRoom=el.dataset.room;UI.reportTab='main';render();window.scrollTo(0,0);break;
    case 'gorecon':UI.month=el.dataset.m;CFG.month=UI.month;UI.view='recon';CFG.view='recon';saveCfg();render();window.scrollTo(0,0);break;
-   case 'copyremind':{m.reminded=m.reminded||{};m.reminded[el.dataset.room]=todayISO();save();copyText(remindText(UI.month,el.dataset.room));break}
+   case 'copyremind':{m.reminded=m.reminded||{};m.reminded[el.dataset.room]=todayISO();save();copyText(remindText(UI.month,el.dataset.room));if(UI.view==='remind')render();break}
    case 'pfilter':UI.payFilter=el.dataset.v;render();break;
    case 'ppl':{const rec=m.recs[id];if(m.locked)break;setPeopleVal(id,(rec.people||0)+(+el.dataset.d));refreshCard(id);scheduleSave();break}
    case 'detail':detailModal(id);break;
