@@ -813,6 +813,7 @@ const NAV=[
  {id:'rooms',label:'Phòng & khách',icon:'door',title:'Phòng & khách thuê'},
  {id:'people',label:'Người ở & tạm trú',icon:'user',title:'Người ở & tạm trú / tạm vắng'},
  {id:'leave',label:'Người chuyển đi',icon:'door',title:'Danh sách người chuyển đi'},
+ {id:'cut',label:'Cắt tạm trú',icon:'file',title:'Cắt tạm trú · hồ sơ xóa đăng ký'},
  {id:'docs',label:'Hợp đồng & CT01',icon:'file',title:'Hợp đồng ở nhờ · Thanh lý · Tờ khai CT01 (tạm trú)'},
  {id:'maint',label:'Chi phí bảo trì',icon:'wrench',title:'Chi phí bảo trì nhà trọ (trừ vào chốt sổ đợt 1)'},
  {id:'report',label:'Báo cáo',icon:'chart',title:'Báo cáo'},
@@ -848,10 +849,10 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.44 · Mẫu tạm trú KH 123</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.45 · Hồ sơ cắt tạm trú</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
-  const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
+  const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs','cut'].includes(UI.view);
   $('#top').innerHTML=`<button class="btn icon ghost" id="menuBtn" data-act="menu" aria-label="Mở menu">${icon('menu',20)}</button><h1>${cur.title}</h1>`+
     (showM?`<div class="mswitch"><button data-act="mprev" ${i<=0?'disabled':''} aria-label="Tháng trước">${icon('l')}</button>
       <select id="mSel" data-change="msel" aria-label="Chọn tháng">${ks.slice().reverse().map(x=>`<option value="${x}" ${x===k?'selected':''}>${monthLabel(x)}</option>`).join('')}</select>
@@ -865,7 +866,7 @@ function renderChrome(){
 function render(){
   if(syncRecs(UI.month))save();
   renderChrome();
-  const V={dash:vDash,entry:vEntry,table:vTable,pay:vPay,remind:vRemind,recon:vRecon,notice:vNotice,rooms:vRooms,people:vPeople,leave:vLeave,docs:vDocs,report:vReport,maint:vMaint,tax:vTax,settings:vSettings}[UI.view];
+  const V={dash:vDash,entry:vEntry,table:vTable,pay:vPay,remind:vRemind,recon:vRecon,notice:vNotice,rooms:vRooms,people:vPeople,leave:vLeave,cut:vCut,docs:vDocs,report:vReport,maint:vMaint,tax:vTax,settings:vSettings}[UI.view];
   $('#view').classList.toggle('wide',UI.view==='table'||UI.view==='people'||UI.view==='leave'||UI.view==='tax');$('#view').innerHTML=`<div id="syncWarn">${syncWarn()}</div>`+V();
   $('#side').classList.remove('open');
   if(UI.view==='entry')refreshEntryHead();
@@ -2002,7 +2003,7 @@ function vLeave(){
     <select data-change="leavemonth" aria-label="Lọc theo tháng" style="width:auto"><option value="all">Tất cả các tháng</option>${months.map(m=>`<option value="${m}" ${m===UI.leaveMonth?'selected':''}>Tháng ${m.slice(5)}/${m.slice(0,4)}</option>`).join('')}</select>
     <div class="seg" role="group" aria-label="Lọc theo tạm trú">${[['all','Tất cả'],['todo','Chưa cắt ('+all.filter(x=>!x.p.ttCut).length+')'],['done','Đã cắt ('+all.filter(x=>x.p.ttCut).length+')']].map(([v,l])=>`<button data-act="leavecut" data-v="${v}" aria-pressed="${(UI.leaveCut||'all')===v}">${l}</button>`).join('')}</div>
     <input type="search" id="leaveQ" placeholder="Tìm phòng, tên, CCCD" value="${esc(UI.leaveQ||'')}" aria-label="Tìm người chuyển đi">
-    <button class="btn primary" data-act="leavepick">Ghi nhận trả phòng</button><button class="btn" data-act="phonemgr" data-scope="old" ${all.length?'':'disabled'} title="Nhập số điện thoại cho người đã chuyển đi">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="old" title="Soạn thư chúc mừng lễ, Tết gửi người đã chuyển đi">Thư chúc mừng</button><button class="btn" data-act="leavexlsx" ${all.length?'':'disabled'}>${icon('down',16)}Tải file Excel</button></div>
+    <button class="btn primary" data-act="leavepick">Ghi nhận trả phòng</button><button class="btn" data-act="nav" data-v="cut">${icon('file',16)}Làm hồ sơ cắt tạm trú</button><button class="btn" data-act="phonemgr" data-scope="old" ${all.length?'':'disabled'} title="Nhập số điện thoại cho người đã chuyển đi">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="old" title="Soạn thư chúc mừng lễ, Tết gửi người đã chuyển đi">Thư chúc mừng</button><button class="btn" data-act="leavexlsx" ${all.length?'':'disabled'}>${icon('down',16)}Tải file Excel</button></div>
   <div class="tw fit ppl"><table><thead><tr><th>Ngày chuyển đi</th><th class="l">Phòng</th><th class="l">Họ và tên</th><th>CMND/CCCD</th><th>Ngày thuê</th><th>Tạm trú (từ → đến)</th><th class="l">Điện thoại</th><th class="l">Cắt tạm trú</th><th class="l">Ghi chú</th></tr></thead>
   <tbody id="leaveBody">${leaveRowsHTML(list)}</tbody></table></div>
   <p class="muted sm" style="margin:0">Khi bấm <b>Ghi nhận trả phòng</b> ở đây, hoặc <b>Trả phòng</b> ở mục Phòng &amp; khách và Người ở &amp; tạm trú, tất cả người đang ở phòng đó (đại diện và người ở cùng) tự động được ghi vào danh sách này, kèm số điện thoại để hằng năm gửi thư chúc mừng lễ, Tết. Sau khi báo xóa tạm trú, bấm <b>Đã cắt</b> (ngày mặc định là hôm nay, sửa được). Bản ghi trả phòng cũ (trước v5.3) chỉ có tên, không có CCCD.</p>`;
@@ -2173,16 +2174,17 @@ function docTL(src){
   <table class="dsg"><tr><td>BÊN A</td><td>BÊN B</td></tr><tr><td class="dgap"></td><td class="dgap"></td></tr><tr><td>${esc(dg('a1n'))}</td><td></td></tr></table>`;
 }
 const dIdBoxes=(label,id)=>{const d=String(id||'').replace(/\D/g,'').slice(0,12).split('');return `<table class="dib"><tr><td class="dil">${label}</td>${Array.from({length:12},(_,i)=>`<td class="dbx">${d[i]||'&nbsp;'}</td>`).join('')}</tr></table>`};
-function docCT01(src,idx,withMembers){
+function docCT01(src,idx,withMembers,ov){
+  const pick=(id,def)=>ov&&ov[id]!=null?ov[id]:dV(id,def);
   const p=src.people[idx]||{},S=DB.settings;
-  const own=dg('a1n'),ownId=dg('a1id'),rel=dV('rel','Người ở nhờ');
-  const kind=dV('purpose','reg'),custom=dV('nd','').trim();
+  const own=dg('a1n'),ownId=dg('a1id'),rel=pick('rel','Người ở nhờ');
+  const kind=pick('purpose','reg'),custom=pick('nd','').trim();
   const verb={reg:'Đăng ký tạm trú',ext:'Gia hạn tạm trú',del:'Xóa đăng ký tạm trú'}[kind]||'Đăng ký tạm trú';
   const nd=custom?esc(custom):`${verb} tại: ${dAddrFull()}`;
   const dob=dparts(p.dob);
-  const single=withMembers&&dV('decl','0')!=='all';
-  const phone=(single?dV('dphone',''):'')||p.phone||'',email=single?dV('demail',''):'';
-  const mems=withMembers?src.people.map((q,j)=>({q,j})).filter(x=>x.j!==idx&&dV('mem_'+x.j,'1')==='1'):[];
+  const single=withMembers&&pick('decl','0')!=='all';
+  const phone=(single?pick('dphone',''):'')||p.phone||'',email=single?pick('demail',''):'';
+  const mems=withMembers?src.people.map((q,j)=>({q,j})).filter(x=>x.j!==idx&&pick('mem_'+x.j,'1')==='1'):[];
   const rows=Math.max(6,mems.length);
   let tr='';for(let i=0;i<rows;i++){const m=mems[i];const q=m&&m.q;
     tr+=`<tr><td>${m?i+1:''}</td><td class="dl">${q?esc((q.name||'').toUpperCase()):'&nbsp;'}</td><td>${q&&q.dob?esc(fmtDate(q.dob)):''}</td><td>${q?esc(q.sex||''):''}</td><td>${q?esc(q.idNo||''):''}</td><td>${q?esc(rel):''}</td></tr>`}
@@ -2313,6 +2315,150 @@ function vDocsInner(){
       <div style="margin-top:10px">${sec}</div></div>
     <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" data-act="docprint">${icon('file',16)}In / lưu PDF</button><button class="btn" data-act="docword">${icon('down',16)}Tải file Word (.doc)</button></div></div>
   <h2 style="font-size:15px;margin:16px 0 8px">Xem trước</h2><div class="docprev" id="docPrev">${docJoin(docPages(src,T))}</div>`;
+}
+
+/* ---------- v5.45: Cắt tạm trú (xóa đăng ký tạm trú) cho người đã chuyển đi ---------- */
+const CUT_URL='https://dichvucong.bocongan.gov.vn/public/link-to/chi-tiet-thu-tuc?ma-thu-tuc=26552';
+const CUT_DAYS=7;
+const cutState=()=>UI.cut=UI.cut||{sel:{},group:false};
+const cutKey=x=>x.hi+':'+x.pi;
+const cutPending=()=>leaveAll().filter(x=>!x.p.ttCut);
+const cutSelected=()=>cutPending().filter(x=>cutState().sel[cutKey(x)]);
+function cutGroups(list){const m=new Map();list.forEach(x=>{if(!m.has(x.hi))m.set(x.hi,{hi:x.hi,h:x.h,items:[]});m.get(x.hi).items.push(x)});return [...m.values()]}
+function cutDue(moveOut){
+  const d=dparts(moveOut);if(!d)return chip('warn','Chưa rõ ngày đi');
+  const t=dparts(todayISO()),left=CUT_DAYS-Math.round((Date.UTC(+t.y,+t.m-1,+t.d)-Date.UTC(+d.y,+d.m-1,+d.d))/864e5);
+  return left<0?chip('bad','Quá hạn '+(-left)+' ngày'):chip('warn',left?'Còn '+left+' ngày':'Hết hạn hôm nay');
+}
+/* dựng giấy tờ bằng đúng các mẫu ở mục Hợp đồng & CT01, không đọc ô nhập của mục đó */
+function cutWithDoc(key,fn){const od=UI.doc,on=DOC_NODOM;UI.doc={src:key,type:'tl'};DOC_NODOM=true;try{return fn()}finally{UI.doc=od;DOC_NODOM=on}}
+const cutAddr=()=>`Nhà số ${dAddrNo(false)}, ${esc(dg('area'))}`;
+const cutReason=h=>`Xóa đăng ký tạm trú tại: ${cutAddr()}, do đã chấm dứt việc ở nhờ từ ${dText(h.moveOut)} (điểm e khoản 1 Điều 29 Luật Cư trú)`;
+const cutReasonText=h=>{const e=document.createElement('textarea');e.innerHTML=cutReason(h);return e.value};
+function cutNotice(list){
+  const own=dg('a1n'),tel=dG('a1p',DB.settings.phone||'');
+  const tr=list.map(({h,p},i)=>`<tr><td>${i+1}</td><td class="dl">${esc((p.name||'').toUpperCase())}</td><td>${p.dob?esc(fmtDate(p.dob)):''}</td><td>${esc(p.idNo||'')}</td><td>${esc(h.roomId)}</td><td>${h.moveOut?esc(fmtDate(h.moveOut)):''}</td></tr>`).join('');
+  return `${dHead()}<p class="dc" style="margin:2pt 0 0">––––––––––––––</p><p style="text-align:right" class="dit">....................., ${dText(todayISO())}</p>
+  <p class="dttl">THÔNG BÁO<br>Về việc chấm dứt ở nhờ và đề nghị xóa đăng ký tạm trú</p>
+  <p class="dc">Kính gửi: ${esc(dg('police'))}</p>
+  <p>Tôi tên: <b>${esc((own||'').toUpperCase())||'.'.repeat(40)}</b> &nbsp; Sinh năm: ${dDots(dg('a1sn'),10)}</p>
+  <p>Số định danh cá nhân/CCCD: ${dDots(dg('a1id'),24)} &nbsp; Ngày cấp: ${dg('a1d')?esc(fmtDate(dg('a1d'))):'..................'}</p>
+  <p>Số điện thoại: ${dDots(tel,20)}</p>
+  <p>Là chủ sở hữu chỗ ở cho ở nhờ tại: ${cutAddr()}.</p>
+  <p class="dind">Căn cứ khoản 3 Điều 12 Thông tư số 116/2026/TT-BCA ngày 29/6/2026 của Bộ trưởng Bộ Công an, tôi thông báo những người có tên dưới đây đã chấm dứt việc ở nhờ tại địa chỉ trên:</p>
+  <table class="dg"><tr><th style="width:6%">TT</th><th>Họ và tên</th><th style="width:15%">Ngày sinh</th><th style="width:21%">Số định danh cá nhân</th><th style="width:11%">Phòng</th><th style="width:15%">Ngày chuyển đi</th></tr>${tr}</table>
+  <p class="dind">Đề nghị ${esc(dg('police'))} xem xét, xóa đăng ký tạm trú của những người nêu trên theo quy định tại Điều 29 Luật Cư trú. Tôi cam đoan nội dung thông báo là đúng sự thật.</p>
+  <table class="dsg"><tr><td></td><td>NGƯỜI THÔNG BÁO<br><span class="dit" style="font-weight:normal">(Ký, ghi rõ họ tên)</span></td></tr><tr><td class="dgap"></td><td class="dgap"></td></tr><tr><td></td><td>${esc(own)}</td></tr></table>`;
+}
+function cutCT01Pages(list){
+  const out=[],grp=cutState().group;
+  cutGroups(list).forEach(g=>{
+    const ppl=g.items.map(x=>x.p),o=i=>{const m={purpose:'del',nd:cutReasonText(g.h),rel:'Người ở nhờ',decl:String(i),dphone:'',demail:''};ppl.forEach((_,j)=>m['mem_'+j]='1');return m};
+    const src={people:ppl,roomId:g.h.roomId};
+    cutWithDoc('__cut',()=>{if(grp)out.push(docCT01(src,0,true,o(0)));else ppl.forEach((_,i)=>out.push(docCT01({people:[ppl[i]],roomId:g.h.roomId},0,false,o(0))))});
+  });
+  return out;
+}
+function cutTLPages(list){
+  return cutGroups(list).map(g=>{
+    const all=histPeople(g.h),src={people:all,roomId:g.h.roomId,moveIn:g.h.moveIn||'',moveOut:g.h.moveOut||''};
+    return cutWithDoc(`h:${g.h.roomId}:${g.h.moveOut||''}:${g.h.name||''}`,()=>docTL(src));
+  });
+}
+function cutPages(T){
+  const L=cutSelected();if(!L.length)return [];
+  if(T==='tb')return [cutNotice(L)];
+  if(T==='ct01')return cutCT01Pages(L);
+  if(T==='tl')return cutTLPages(L);
+  return [cutNotice(L),...cutTLPages(L),...cutCT01Pages(L)];
+}
+const CUT_DOCS=[['tb','Thông báo của chủ trọ','Danh sách người đã đi, gửi Công an phường'],['ct01','Tờ khai CT01 (xóa tạm trú)','Cho người thuê hoặc đại diện nộp'],['tl','Thanh lý hợp đồng','Chứng minh đã chấm dứt ở nhờ'],['set','Trọn bộ hồ sơ','Thông báo + Thanh lý + CT01']];
+const cutFileName=(T,ext)=>`${{tb:'Thong_bao_xoa_tam_tru',ct01:'CT01_xoa_tam_tru',tl:'Thanh_ly_hop_dong',set:'Ho_so_cat_tam_tru'}[T]}_${todayISO()}${ext?'.'+ext:''}`;
+function cutPrint(T){
+  const pages=cutPages(T);if(!pages.length)return toast('Hãy tick chọn người cần cắt tạm trú','bad');
+  docEnsureCss();const root=$('#print-root');root.className='doc';root.innerHTML=docJoin(pages);
+  const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:14mm 14mm 14mm 22mm}';document.head.appendChild(st);
+  const title=document.title;document.title=cutFileName(T);document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');root.innerHTML='';root.className='';st.remove();document.title=title;window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80);
+}
+function cutWord(T){
+  const pages=cutPages(T);if(!pages.length)return toast('Hãy tick chọn người cần cắt tạm trú','bad');
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${cutFileName(T)}</title><style>@page Section1{size:21cm 29.7cm;margin:1.4cm 1.4cm 1.4cm 2.2cm}div.Section1{page:Section1}${DOC_CSS}</style></head><body><div class="Section1">${docJoin(pages)}</div></body></html>`;
+  saveBlob(new Blob(['\ufeff',html],{type:'application/msword'}),cutFileName(T,'doc'));toast('Đã tải file Word');
+}
+/* Ghép ảnh chụp giấy đã ký thành 1 file PDF để đính kèm khi nộp online (chạy ngay trên máy, không gửi đi đâu) */
+function cutLoadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Không đọc được ảnh '+file.name))};im.src=u})}
+async function cutImagesPDF(files){
+  const imgs=[];
+  for(const f of files){const im=await cutLoadImg(f),k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    const b=atob(c.toDataURL('image/jpeg',.82).split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);imgs.push({w:c.width,h:c.height,a})}
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,head,stream)=>{off[n]=len;put(`${n} 0 obj\n${head}\n`);if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')};
+  put('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Count ${imgs.length} /Kids [${imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] >>`);
+  imgs.forEach((m,i)=>{const n=3+i*3,land=m.w>m.h,W=land?842:595,H=land?595:842,k=Math.min(W/m.w,H/m.h),w=m.w*k,h=m.h*k,cs=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((W-w)/2).toFixed(2)} ${((H-h)/2).toFixed(2)} cm /I Do Q`;
+    obj(n,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /I ${n+2} 0 R >> >> /Contents ${n+1} 0 R >>`);
+    obj(n+1,`<< /Length ${cs.length} >>`,cs);
+    obj(n+2,`<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.a.length} >>`,m.a)});
+  const total=3+imgs.length*3,x=len;
+  put(`xref\n0 ${total}\n0000000000 65535 f \n`);for(let n=1;n<total;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function cutScan(files){
+  if(!files.length)return;toast('Đang ghép ảnh thành PDF…');
+  try{const b=await cutImagesPDF(files);saveBlob(b,`Ho_so_da_ky_${todayISO()}.pdf`);toast(`Đã tạo PDF ${files.length} trang (${(b.size/1048576).toFixed(1)} MB)`)}
+  catch(e){toast((e.message||'Không tạo được PDF')+'. Hãy dùng ảnh JPG hoặc PNG.','bad')}
+}
+function cutSetField(el){
+  const h=DB.history[+el.dataset.hi];if(!h)return;const p=histPeople(h)[+el.dataset.pi];if(!p)return;
+  if(el.dataset.cf==='moveOut')h.moveOut=el.value;else p[el.dataset.cf]=el.value.trim();save();render();
+}
+function cutMark(kind){
+  const L=cutSelected();if(!L.length)return toast('Hãy tick chọn người trước','bad');
+  if(kind==='sub'){
+    openModal('Ghi nhận đã nộp hồ sơ',`<div class="fg"><label class="f">Ngày nộp<input id="cutdate" type="date" value="${todayISO()}"></label><label class="f">Mã hồ sơ (nếu có)<input id="cutcode" type="text"></label></div><p class="muted sm">${L.length} người đang chọn.</p>`,
+      `<button class="btn" data-act="mclose">Hủy</button><button class="btn primary" data-act="cutsubsave">Lưu</button>`);
+  }else confirmBox('Đã được xóa tạm trú?',`Đánh dấu ${L.length} người là đã cắt tạm trú (ngày hôm nay). Chỉ bấm khi Công an đã trả kết quả. Sửa hoặc bỏ đánh dấu ở mục Người chuyển đi.`,'Đã cắt',()=>{L.forEach(x=>{histPeople(x.h)[x.pi].ttCut=todayISO()});cutState().sel={};save();render();toast('Đã đánh dấu '+L.length+' người')},false);
+}
+function cutSubSave(){
+  const d=$('#cutdate').value||todayISO(),code=$('#cutcode').value.trim(),L=cutSelected();
+  L.forEach(x=>{histPeople(x.h)[x.pi].ttSub={date:d,code}});save();closeModal(true);render();toast('Đã ghi nhận nộp hồ sơ cho '+L.length+' người');
+}
+function cutOffer(hi){ // gọi sau khi trả phòng
+  const h=DB.history[hi];if(!h)return;
+  confirmBox('Làm hồ sơ cắt tạm trú?','Người thuê có 7 ngày để làm thủ tục xóa đăng ký tạm trú, chủ trọ phải thông báo cho Công an. Mở mục Cắt tạm trú cho phòng '+h.roomId+'?','Làm hồ sơ',()=>{const c=cutState();c.sel={};histPeople(h).forEach((_,pi)=>c.sel[hi+':'+pi]=true);UI.view='cut';render();window.scrollTo(0,0)},false);
+}
+function vCut(){
+  const c=cutState(),P=cutPending(),n=cutSelected().length,G=cutGroups(P);
+  const gi=(k,label,type='text',cls='')=>`<label class="f ${cls}">${label}<input type="${type}" data-cutg="${k}" value="${esc(k==='a1p'?dG('a1p',DB.settings.phone||''):dg(k))}"></label>`;
+  const miss=(x,k,label,type)=>x.p[k]?'':`<label class="f">${label}${k==='sex'?`<select data-change="cutfield" data-cf="sex" data-hi="${x.hi}" data-pi="${x.pi}"><option value=""></option><option>Nam</option><option>Nữ</option></select>`:`<input type="${type||'text'}" data-change="cutfield" data-cf="${k}" data-hi="${x.hi}" data-pi="${x.pi}">`}</label>`;
+  const groups=G.map(g=>`<div style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="gap:8px;flex-wrap:wrap"><b>Phòng ${esc(g.h.roomId)}</b><span class="muted sm">chuyển đi ${fmtDate(g.h.moveOut)||'?'}</span>${cutDue(g.h.moveOut)}</div>
+    ${g.h.moveOut?'':`<label class="f">Ngày chuyển đi<input type="date" data-change="cutfield" data-cf="moveOut" data-hi="${g.hi}" data-pi="0"></label>`}
+    ${g.items.map(x=>{const sel=!!c.sel[cutKey(x)],m=sel?miss(x,'idNo','CCCD')+miss(x,'dob','Ngày sinh','date')+miss(x,'sex','Giới tính'):'';return `<label class="row" style="gap:8px;flex-wrap:nowrap;padding:5px 0"><input type="checkbox" data-change="cutsel" data-k="${cutKey(x)}" ${sel?'checked':''}><span>${esc(x.p.name||'(chưa tên)')} <span class="muted sm">${esc(x.p.idNo||'chưa có CCCD')}</span> ${x.p.ttSub?chip('acc','Đã nộp '+fmtDate(x.p.ttSub.date)+(x.p.ttSub.code?' · '+x.p.ttSub.code:'')):''}</span></label>${m?`<div class="fg" style="margin:0 0 8px 26px">${m}</div>`:''}`}).join('')}</div>`).join('');
+  const copy=cutGroups(cutSelected()).map(g=>`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:4px 0"><b>Phòng ${esc(g.h.roomId)}</b><button class="btn sm" data-act="cutcopy" data-hi="${g.hi}">${icon('copy',14)}Sao chép nội dung đề nghị</button></div>`).join('');
+  const link=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  return `<div class="card"><h2>1. Chọn người đã chuyển đi</h2>
+    ${P.length?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="cutall" data-v="1">Chọn tất cả</button><button class="btn sm" data-act="cutall" data-v="0">Bỏ chọn</button><span class="muted sm">Đã chọn ${n}/${P.length} người chưa cắt</span></div>${groups}`:'<p class="muted">Không còn ai chờ cắt tạm trú. Khi có người trả phòng, họ sẽ hiện ở đây.</p>'}</div>
+  <div class="card"><h2>2. Tạo giấy tờ</h2>
+    <details class="mgr-sec" ${dg('a1n')&&dg('a1id')?'':'open'}><summary><b>Thông tin chủ trọ</b> <span class="muted sm">(dùng chung với mục Hợp đồng &amp; CT01)</span></summary>
+      <div class="fg" style="margin-top:8px">${gi('a1n','Họ và tên chủ trọ')}${gi('a1sn','Sinh năm')}${gi('a1id','CCCD')}${gi('a1d','Ngày cấp','date')}${gi('a1p','Điện thoại')}${gi('house','Nhà số')}${gi('street','Đường')}${gi('area','Khu phố, phường, thành phố','text','full')}${gi('police','Kính gửi','text','full')}</div></details>
+    <label class="row" style="gap:8px;flex-wrap:nowrap;margin:10px 0"><input type="checkbox" data-change="cutgroup" ${c.group?'checked':''}><span>CT01: gộp một tờ cho cả phòng (người đầu tiên kê khai, những người còn lại ghi ở mục 11)</span></label>
+    ${CUT_DOCS.map(([v,t,d])=>`<div class="row sp" style="gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0"><div><b>${t}</b><div class="muted sm">${d}</div></div><div class="row" style="gap:6px"><button class="btn sm ${v==='set'?'primary':''}" data-act="cutprint" data-v="${v}" ${n?'':'disabled'}>In / lưu PDF</button><button class="btn sm" data-act="cutword" data-v="${v}" ${n?'':'disabled'}>Word</button></div></div>`).join('')}</div>
+  <div class="card"><h2>3. Ký, chụp ảnh, ghép thành PDF</h2>
+    <p class="sm">In giấy tờ, cho các bên ký, chụp từng trang rồi chọn ảnh theo đúng thứ tự. App ghép thành một file PDF ngay trên máy để đính kèm khi nộp.</p>
+    <input type="file" id="cutFiles" accept="image/jpeg,image/png" multiple hidden><button class="btn" data-act="cutpick">${icon('file',16)}Chọn ảnh và tạo PDF</button></div>
+  <div class="card"><h2>4. Nộp hồ sơ</h2>
+    <p><b>Chủ trọ (bắt buộc thông báo):</b> gửi “Thông báo của chủ trọ” kèm Thanh lý hợp đồng cho Công an phường: nộp trực tiếp, hoặc hỏi Công an phường kênh nhận qua VNeID, email, cổng thông tin.</p>
+    <p><b>Người thuê hoặc đại diện hộ (hồ sơ xóa online, trong ${CUT_DAYS} ngày):</b></p>
+    <ol class="sm" style="margin:0 0 8px;padding-left:20px"><li>Mở ${link(CUT_URL,'thủ tục Xóa đăng ký tạm trú trên Cổng dịch vụ công Bộ Công an')} và đăng nhập bằng VNeID.</li><li>Bấm “Nộp trực tuyến”, chọn Công an phường nơi đã đăng ký tạm trú.</li><li>Điền thông tin, dán nội dung đề nghị (nút bên dưới), đính kèm file PDF đã ký.</li><li>Chọn cách nhận kết quả, gửi hồ sơ, ghi lại mã hồ sơ.</li></ol>
+    ${copy}
+    <p class="muted sm">Công an giải quyết trong 3 ngày làm việc khi hồ sơ hợp lệ. Người thuê đã đăng ký tạm trú ở nơi mới thì hỏi Công an phường trước khi nộp. Mục này soạn theo quy định tra cứu ngày 28/12/2026, mẫu Thông báo do app tự soạn (không phải biểu mẫu nhà nước).</p></div>
+  <div class="card"><h2>5. Theo dõi</h2><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="cutsub" ${n?'':'disabled'}>Đã nộp hồ sơ</button><button class="btn primary" data-act="cutdone" ${n?'':'disabled'}>Công an đã xóa → Đã cắt</button></div></div>`;
 }
 
 /* ---------- Báo cáo ---------- */
@@ -3298,6 +3444,11 @@ document.addEventListener('change',e=>{
   else if(c==='noticedate'){UI.noticeDate=t.value||null;render()}
   else if(c==='noticeroom'){UI.noticeRoom=t.value;render()}
   else if(c==='peoplesort'){UI.peopleSort=t.value;render()}
+  else if(c==='cutsel'){const st=cutState();st.sel[t.dataset.k]=t.checked;render()}
+  else if(c==='cutgroup'){cutState().group=t.checked}
+  else if(c==='cutfield')cutSetField(t);
+  else if(t.id==='cutFiles'){cutScan([...t.files]);t.value=''}
+  else if(t.dataset&&t.dataset.cutg){DB.settings.doc=DB.settings.doc||{};DB.settings.doc[t.dataset.cutg]=t.value.trim();save()}
   else if(c==='ttcutdate'){if(t.value)setTTCut(t,t.value)}
   else if(c==='leavemonth'){UI.leaveMonth=t.value;render()}
   else if(c==='reproom'){UI.reportRoom=t.value;render()}
@@ -3450,19 +3601,27 @@ document.addEventListener('click',async e=>{
    case 'roomdel':{const used=Object.values(DB.months).some(x=>x.recs[id]);if(used)return toast('Phòng này đã có số liệu trong các tháng, không xóa được. Hãy đặt tình trạng “Trống”.','bad');DB.rooms=DB.rooms.filter(r=>r.id!==id);save();closeModal(true);render();break}
    case 'moveout':moveOutModal(id);break;
    case 'leavecut':UI.leaveCut=el.dataset.v;render();break;
+   case 'cutall':{const c=cutState();c.sel={};if(el.dataset.v==='1')cutPending().forEach(x=>c.sel[cutKey(x)]=true);render();break}
+   case 'cutprint':cutPrint(el.dataset.v);break;
+   case 'cutword':cutWord(el.dataset.v);break;
+   case 'cutpick':$('#cutFiles').click();break;
+   case 'cutcopy':{const h=DB.history[+el.dataset.hi];if(h)copyText(cutReasonText(h));break}
+   case 'cutsub':cutMark('sub');break;
+   case 'cutsubsave':cutSubSave();break;
+   case 'cutdone':cutMark('done');break;
    case 'ttcut':setTTCut(el,el.dataset.on==='1'?todayISO():'');break;
    case 'leavepick':leavePickModal();break;
    case 'leavepickgo':moveOutModal($('#lvroom').value);break;
    case 'leavequick':leaveQuickModal(id);break;
    case 'leavequicksave':{const date=$('#qdate').value||todayISO(),note=$('#qnote').value.trim();await snapshot('Trước khi chuyển người phòng '+id);const r=roomById(id),ppl=roomPpl(r);if(!ppl.length)break;
       DB.history.push({roomId:id,name:r.tenant.name,moveIn:r.tenant.moveIn,moveOut:date,deposit:r.tenant.deposit||0,refund:0,note,members:(r.members||[]).map(x=>x.name).filter(Boolean),people:ppl.map(histPick)});
-      r.tenant={name:'',phone:'',idNo:'',moveIn:'',deposit:0,note:''};r.members=[];r.status='vacant';save();closeModal(true);render();toast('Đã chuyển '+ppl.length+' người phòng '+id+' sang Người chuyển đi');break}
+      r.tenant={name:'',phone:'',idNo:'',moveIn:'',deposit:0,note:''};r.members=[];r.status='vacant';save();closeModal(true);render();toast('Đã chuyển '+ppl.length+' người phòng '+id+' sang Người chuyển đi');cutOffer(DB.history.length-1);break}
    case 'moveoutsave':{await snapshot('Trước khi trả phòng '+id);const r=roomById(id),dep=r.tenant.deposit||0,refund=parseInt0($('#mrefund').value)||0,v=settleRead(),S=settleCalc(id,v);
       DB.history.push({roomId:id,name:r.tenant.name,moveIn:r.tenant.moveIn,moveOut:v.date,deposit:dep,refund,note:$('#mnote').value.trim(),members:(r.members||[]).map(x=>x.name).filter(Boolean),
         settle:{month:S.mk,days:S.days,dim:S.dim,prorate:v.prorate,lines:S.lines.map(x=>({label:x.label,amt:x.amt})),total:S.total,paid:S.paid,need:S.need,collect:S.collect},
         people:peopleOf(r).filter(p=>p.name||p.idNo).map(p=>({rep:p.rep,name:p.name,idNo:p.idNo,dob:p.dob,sex:p.sex,hk:p.hk,hkOwner:p.hkOwner,group:p.group,ttPlace:p.ttPlace,phone:p.phone,plate:p.plate,tt1:p.tt1,tt2:p.tt2,note:p.note}))});
       if(!S.m.locked){const rc=S.rec;if(v.e!=null)rc.eNew=v.e;if(v.w!=null)rc.wNew=v.w;S.lines.forEach(x=>{if(['rent','trash','internet','cable','anqp'].includes(x.k))rc[x.k]=x.amt})}
-      r.tenant={name:'',phone:'',idNo:'',moveIn:'',deposit:0,note:''};r.members=[];r.status='vacant';save();closeModal(true);render();toast('Đã quyết toán và trả phòng '+id+(S.collect>0?' · khách cần thanh toán '+money(S.collect)+'đ':(refund>0?' · hoàn lại khách '+money(refund)+'đ':' · không phát sinh')));break}
+      r.tenant={name:'',phone:'',idNo:'',moveIn:'',deposit:0,note:''};r.members=[];r.status='vacant';save();closeModal(true);render();toast('Đã quyết toán và trả phòng '+id+(S.collect>0?' · khách cần thanh toán '+money(S.collect)+'đ':(refund>0?' · hoàn lại khách '+money(refund)+'đ':' · không phát sinh')));cutOffer(DB.history.length-1);break}
    case 'settleprint':{const html=settleSlipHTML(id,settleRead()),root=$('#print-root');root.className='per1';root.innerHTML=html;document.body.classList.add('printing');
       const done=()=>{document.body.classList.remove('printing');root.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80);break}
    case 'settleimg':{const html=settleSlipHTML(id,settleRead()),nm='QuyetToan_'+String(id).replace(/\s+/g,'')+'_'+todayISO()+'.png';toast('Đang tạo ảnh phiếu…');
