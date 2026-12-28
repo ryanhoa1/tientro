@@ -847,7 +847,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.41 · Trả phòng &amp; chuyển người đi</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.42 · Theo dõi cắt tạm trú</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -1881,21 +1881,32 @@ async function greetXLSX(){
 /* ---------- Người chuyển đi (ghi nhận từng người khi trả phòng) ---------- */
 function leaveAll(){ // trải lịch sử trả phòng thành danh sách từng người; bản ghi cũ chỉ có tên thì dựng từ tên đại diện + người ở cùng
   const out=[];
-  (DB.history||[]).forEach(h=>{
+  (DB.history||[]).forEach((h,hi)=>{
     const ppl=Array.isArray(h.people)&&h.people.length?h.people:[{rep:true,name:h.name||''},...(h.members||[]).map(n=>({rep:false,name:n}))].filter(p=>p.name);
-    ppl.forEach(p=>out.push({h,p}));
+    ppl.forEach((p,pi)=>out.push({h,p,hi,pi}));
   });
   return out.sort((a,b)=>(b.h.moveOut||'').localeCompare(a.h.moveOut||'')||String(a.h.roomId).localeCompare(String(b.h.roomId),'vi',{numeric:true})||(b.p.rep?1:0)-(a.p.rep?1:0));
 }
 function leaveFiltered(){
   const all=leaveAll(),q=normTxt(UI.leaveQ||''),mo=UI.leaveMonth||'all';
-  return all.filter(({h,p})=>(mo==='all'||(h.moveOut||'').slice(0,7)===mo)&&(!q||normTxt([h.roomId,p.name,p.idNo,p.phone].join(' ')).includes(q)));
+  const cut=UI.leaveCut||'all';
+  return all.filter(({h,p})=>(cut==='all'||(cut==='done')===!!p.ttCut)&&(mo==='all'||(h.moveOut||'').slice(0,7)===mo)&&(!q||normTxt([h.roomId,p.name,p.idNo,p.phone].join(' ')).includes(q)));
 }
 function leaveRowsHTML(list){
-  return list.map(({h,p})=>`<tr><td>${fmtDate(h.moveOut)||'–'}</td><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}${(p.dob||p.sex)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex].filter(Boolean).join(' · '))}</div>`:''}</td>
-    <td class="num">${esc(p.idNo)||'–'}</td><td>${p.rep?(fmtDate(h.moveIn)||'–'):'<span class="muted">–</span>'}</td><td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l" style="white-space:nowrap">${phoneCell(p.phone)}</td><td class="l">${p.rep?esc(h.note||''):''}</td></tr>`).join('')||'<tr><td class="l muted" colspan="8">Chưa có ai chuyển đi.</td></tr>';
+  return list.map(({h,p,hi,pi})=>`<tr><td>${fmtDate(h.moveOut)||'–'}</td><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}${(p.dob||p.sex)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex].filter(Boolean).join(' · '))}</div>`:''}</td>
+    <td class="num">${esc(p.idNo)||'–'}</td><td>${p.rep?(fmtDate(h.moveIn)||'–'):'<span class="muted">–</span>'}</td><td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l" style="white-space:nowrap">${phoneCell(p.phone)}</td><td class="l">${ttCutCell(p,hi,pi)}</td><td class="l">${p.rep?esc(h.note||''):''}</td></tr>`).join('')||`<tr><td class="l muted" colspan="9">${(DB.history||[]).length?'Không có ai khớp bộ lọc.':'Chưa có ai chuyển đi.'}</td></tr>`;
 }
-function leaveSummary(list){const rooms=new Set(list.map(x=>x.h.roomId)).size;return `${list.length} người · ${rooms} phòng`}
+/* v5.42: theo dõi đã cắt tạm trú cho người chuyển đi; p.ttCut = ngày cắt */
+function ttCutCell(p,hi,pi){
+  const k=`data-hi="${hi}" data-pi="${pi}"`,nm=esc(p.name||'');
+  return p.ttCut?`<div style="display:flex;gap:6px;align-items:center;white-space:nowrap">${chip('ok','Đã cắt')}<input type="date" data-change="ttcutdate" ${k} value="${p.ttCut}" aria-label="Ngày cắt tạm trú của ${nm}" style="width:auto"><button class="btn sm ghost" data-act="ttcut" ${k} data-on="0" aria-label="Bỏ đánh dấu ${nm}">Bỏ</button></div>`
+    :`<div style="display:flex;gap:6px;align-items:center;white-space:nowrap">${chip('warn','Chưa cắt')}<button class="btn sm" data-act="ttcut" ${k} data-on="1">Đã cắt</button></div>`;
+}
+function setTTCut(el,date){
+  const h=DB.history[+el.dataset.hi];if(!h)return;const p=histPeople(h)[+el.dataset.pi];if(!p)return;
+  if(date)p.ttCut=date;else delete p.ttCut;save();render();
+}
+function leaveSummary(list){const rooms=new Set(list.map(x=>x.h.roomId)).size;return `${list.length} người · ${rooms} phòng · ${leaveAll().filter(x=>!x.p.ttCut).length} người chưa cắt tạm trú`}
 /* v5.41: đưa người thuê sang "Người chuyển đi" từ nhiều nơi; phòng đã đổi "Trống" nhưng còn người cũng chuyển được */
 const roomPpl=r=>peopleOf(r).filter(p=>p.name||p.idNo);
 const stuckRooms=()=>DB.rooms.filter(r=>r.status!=='occupied'&&roomPpl(r).length);
@@ -1923,18 +1934,19 @@ function vLeave(){
   if(UI.leaveMonth!=='all'&&!months.includes(UI.leaveMonth))UI.leaveMonth='all';
   return `${stuckBanner()}<div class="tools"><span class="muted grow" id="leaveSum">${leaveSummary(list)}${all.length!==list.length?` (trên tổng ${all.length} người đã chuyển đi)`:''}</span>
     <select data-change="leavemonth" aria-label="Lọc theo tháng" style="width:auto"><option value="all">Tất cả các tháng</option>${months.map(m=>`<option value="${m}" ${m===UI.leaveMonth?'selected':''}>Tháng ${m.slice(5)}/${m.slice(0,4)}</option>`).join('')}</select>
+    <div class="seg" role="group" aria-label="Lọc theo tạm trú">${[['all','Tất cả'],['todo','Chưa cắt ('+all.filter(x=>!x.p.ttCut).length+')'],['done','Đã cắt ('+all.filter(x=>x.p.ttCut).length+')']].map(([v,l])=>`<button data-act="leavecut" data-v="${v}" aria-pressed="${(UI.leaveCut||'all')===v}">${l}</button>`).join('')}</div>
     <input type="search" id="leaveQ" placeholder="Tìm phòng, tên, CCCD" value="${esc(UI.leaveQ||'')}" aria-label="Tìm người chuyển đi">
     <button class="btn primary" data-act="leavepick">Ghi nhận trả phòng</button><button class="btn" data-act="phonemgr" data-scope="old" ${all.length?'':'disabled'} title="Nhập số điện thoại cho người đã chuyển đi">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="old" title="Soạn thư chúc mừng lễ, Tết gửi người đã chuyển đi">Thư chúc mừng</button><button class="btn" data-act="leavexlsx" ${all.length?'':'disabled'}>${icon('down',16)}Tải file Excel</button></div>
-  <div class="tw fit ppl"><table><thead><tr><th>Ngày chuyển đi</th><th class="l">Phòng</th><th class="l">Họ và tên</th><th>CMND/CCCD</th><th>Ngày thuê</th><th>Tạm trú (từ → đến)</th><th class="l">Điện thoại</th><th class="l">Ghi chú</th></tr></thead>
+  <div class="tw fit ppl"><table><thead><tr><th>Ngày chuyển đi</th><th class="l">Phòng</th><th class="l">Họ và tên</th><th>CMND/CCCD</th><th>Ngày thuê</th><th>Tạm trú (từ → đến)</th><th class="l">Điện thoại</th><th class="l">Cắt tạm trú</th><th class="l">Ghi chú</th></tr></thead>
   <tbody id="leaveBody">${leaveRowsHTML(list)}</tbody></table></div>
-  <p class="muted sm" style="margin:0">Khi bấm <b>Ghi nhận trả phòng</b> ở đây, hoặc <b>Trả phòng</b> ở mục Phòng &amp; khách và Người ở &amp; tạm trú, tất cả người đang ở phòng đó (đại diện và người ở cùng) tự động được ghi vào danh sách này, kèm số điện thoại để hằng năm gửi thư chúc mừng lễ, Tết. Nhớ báo xóa tạm trú cho những người đã chuyển đi. Bản ghi trả phòng cũ (trước v5.3) chỉ có tên, không có CCCD.</p>`;
+  <p class="muted sm" style="margin:0">Khi bấm <b>Ghi nhận trả phòng</b> ở đây, hoặc <b>Trả phòng</b> ở mục Phòng &amp; khách và Người ở &amp; tạm trú, tất cả người đang ở phòng đó (đại diện và người ở cùng) tự động được ghi vào danh sách này, kèm số điện thoại để hằng năm gửi thư chúc mừng lễ, Tết. Sau khi báo xóa tạm trú, bấm <b>Đã cắt</b> (ngày mặc định là hôm nay, sửa được). Bản ghi trả phòng cũ (trước v5.3) chỉ có tên, không có CCCD.</p>`;
 }
 async function leaveXLSX(){
   try{await ensureXLSX()}catch(e){return toast('Chưa tải được thư viện Excel (cần Internet).','bad')}
   const L=leaveFiltered();if(!L.length)return toast('Không có ai để xuất','bad');
-  const rows=[['Ngày chuyển đi','Số phòng','Họ và tên','Vai trò','CMND/CCCD','Ngày sinh','Giới tính','Ngày thuê','Tạm trú từ','Tạm trú đến','Điện thoại','HKTT','Ghi chú']];
-  L.forEach(({h,p})=>rows.push([fmtDate(h.moveOut),h.roomId,p.name||'',p.rep?'Đại diện':'Ở cùng',p.idNo||'',p.dob?fmtDate(p.dob):'',p.sex||'',p.rep?fmtDate(h.moveIn):'',p.tt1?fmtDate(p.tt1):'',p.tt2?fmtDate(p.tt2):'',p.phone||'',p.hk||'',p.rep?(h.note||''):'']));
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[13,9,24,10,16,12,9,12,12,12,14,28,24].map(w=>({wch:w}));
+  const rows=[['Ngày chuyển đi','Số phòng','Họ và tên','Vai trò','CMND/CCCD','Ngày sinh','Giới tính','Ngày thuê','Tạm trú từ','Tạm trú đến','Điện thoại','HKTT','Ghi chú','Cắt tạm trú','Ngày cắt']];
+  L.forEach(({h,p})=>rows.push([fmtDate(h.moveOut),h.roomId,p.name||'',p.rep?'Đại diện':'Ở cùng',p.idNo||'',p.dob?fmtDate(p.dob):'',p.sex||'',p.rep?fmtDate(h.moveIn):'',p.tt1?fmtDate(p.tt1):'',p.tt2?fmtDate(p.tt2):'',p.phone||'',p.hk||'',p.rep?(h.note||''):'',p.ttCut?'Đã cắt':'Chưa cắt',p.ttCut?fmtDate(p.ttCut):'']));
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[13,9,24,10,16,12,9,12,12,12,14,28,24,12,12].map(w=>({wch:w}));
   rows.forEach((r,i)=>{if(i)[4].forEach(c=>{const a=XLSX.utils.encode_cell({r:i,c});if(ws[a])ws[a]={t:'s',v:String(ws[a].v)}})}); // giữ CCCD dạng chữ, không mất số 0 đầu
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Nguoi chuyen di');XLSX.writeFile(wb,`Nguoi_chuyen_di_${todayISO()}.xlsx`);toast('Đã xuất file Excel');
 }
@@ -2703,9 +2715,9 @@ async function exportXLSX(){
     body(ps,qr,[rm.id,p.name,p.rep?'Đại diện':'Ở cùng',p.idNo,p.rep?fmtDate(rm.tenant.moveIn):'',p.rep?(rm.tenant.deposit||0):'',p.tt1?fmtDate(p.tt1):'',p.tt2?fmtDate(p.tt2):'',a.txt,p.tv1?fmtDate(p.tv1):'',p.tv2?fmtDate(p.tv2):'',b?b.txt:''],{fmt:{5:NUM},center:[0,2,4,6,7,9,10],zebra:(qr-2)%2});ps.getCell(qr,1).font={name:FONT,bold:true};qr++}));
   /* ===== Sheet: Người chuyển đi ===== */
   if((DB.history||[]).length){const ls=wb.addWorksheet('Người chuyển đi',{views:[{state:'frozen',ySplit:1,showGridLines:true}]});setup(ls,true);
-    [13,9,24,11,18,13,13,13,20].forEach((w,i)=>ls.getColumn(i+1).width=w);
-    head(ls,1,['Ngày chuyển đi','Số phòng','Họ và tên','Vai trò','CMND/CCCD','Ngày thuê','Tạm trú từ','Tạm trú đến','Ghi chú']);
-    leaveAll().forEach(({h,p},i)=>{body(ls,i+2,[fmtDate(h.moveOut),h.roomId,p.name||'',p.rep?'Đại diện':'Ở cùng',p.idNo||'',p.rep?fmtDate(h.moveIn):'',p.tt1?fmtDate(p.tt1):'',p.tt2?fmtDate(p.tt2):'',p.rep?(h.note||''):''],{center:[0,1,3,5,6,7],zebra:i%2})})}
+    [13,9,24,11,18,13,13,13,20,13,13].forEach((w,i)=>ls.getColumn(i+1).width=w);
+    head(ls,1,['Ngày chuyển đi','Số phòng','Họ và tên','Vai trò','CMND/CCCD','Ngày thuê','Tạm trú từ','Tạm trú đến','Ghi chú','Cắt tạm trú','Ngày cắt']);
+    leaveAll().forEach(({h,p},i)=>{body(ls,i+2,[fmtDate(h.moveOut),h.roomId,p.name||'',p.rep?'Đại diện':'Ở cùng',p.idNo||'',p.rep?fmtDate(h.moveIn):'',p.tt1?fmtDate(p.tt1):'',p.tt2?fmtDate(p.tt2):'',p.rep?(h.note||''):'',p.ttCut?'Đã cắt':'Chưa cắt',p.ttCut?fmtDate(p.ttCut):''],{center:[0,1,3,5,6,7,9,10],zebra:i%2})})}
   const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`Doi_soat_tien_tro_${k.slice(5)}-${k.slice(0,4)}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('Đã xuất file Excel');
 }
@@ -3194,6 +3206,7 @@ document.addEventListener('change',e=>{
   else if(c==='noticedate'){UI.noticeDate=t.value||null;render()}
   else if(c==='noticeroom'){UI.noticeRoom=t.value;render()}
   else if(c==='peoplesort'){UI.peopleSort=t.value;render()}
+  else if(c==='ttcutdate'){if(t.value)setTTCut(t,t.value)}
   else if(c==='leavemonth'){UI.leaveMonth=t.value;render()}
   else if(c==='reproom'){UI.reportRoom=t.value;render()}
   else if(c==='towife'){const mm=DB.months[t.dataset.mk],p=mm&&(mm.payments[t.dataset.rid]||[]).find(x=>x.id===t.dataset.pid);if(p){p.toWife=t.checked;save();render()}}
@@ -3339,6 +3352,8 @@ document.addEventListener('click',async e=>{
    case 'roomsave':saveRoom(id);break;
    case 'roomdel':{const used=Object.values(DB.months).some(x=>x.recs[id]);if(used)return toast('Phòng này đã có số liệu trong các tháng, không xóa được. Hãy đặt tình trạng “Trống”.','bad');DB.rooms=DB.rooms.filter(r=>r.id!==id);save();closeModal(true);render();break}
    case 'moveout':moveOutModal(id);break;
+   case 'leavecut':UI.leaveCut=el.dataset.v;render();break;
+   case 'ttcut':setTTCut(el,el.dataset.on==='1'?todayISO():'');break;
    case 'leavepick':leavePickModal();break;
    case 'leavepickgo':moveOutModal($('#lvroom').value);break;
    case 'leavequick':leaveQuickModal(id);break;
