@@ -847,7 +847,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.40 · Mục Nhắc nợ (từ ngày 15)</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.41 · Trả phòng &amp; chuyển người đi</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -1433,8 +1433,8 @@ function pplMobHTML(list,byRoom){
 function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.tt.lv==='none').length,ns=d.all.filter(x=>isStu(x.p)&&isMinor(x.p)).length,nm=d.all.filter(x=>isMinor(x.p)).length;return `${d.all.length} người ở · ${n} cần chú ý · ${nn} chưa nhập hạn tạm trú · ${nm} dưới 18 tuổi · ${d.all.filter(x=>!phoneDigits(x.p.phone)).length} chưa có SĐT · cảnh báo trước ${RES_WARN()} ngày`+(d.list.length!==d.all.length?` · đang hiện ${d.list.length}`:'')}
 function vPeople(){
   const d=pplData(),{f,so,list}=d,nDup=findDupGroups().length;
-  return `${ppBanner()}<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
-    <button class="btn primary" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
+  return `${stuckBanner()}${ppBanner()}<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
+    <button class="btn primary" data-act="leavepick">Trả phòng</button><button class="btn" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
   <div class="tools ppl-bar"><input type="search" id="pplQ" placeholder="Tìm phòng, tên, CCCD, SĐT, biển số xe" value="${esc(UI.peopleQ||'')}" aria-label="Tìm người ở" class="grow">
     <select data-change="peoplesort" aria-label="Sắp xếp" style="width:auto"><option value="room" ${so==='room'?'selected':''}>Xếp theo phòng</option><option value="expiry" ${so==='expiry'?'selected':''}>Hết hạn trước</option></select>
     <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú'],['minor','Dưới 18 tuổi ('+d.all.filter(x=>isMinor(x.p)).length+')'],['nophone','Chưa có SĐT ('+d.all.filter(x=>!phoneDigits(x.p.phone)).length+')']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
@@ -1896,16 +1896,38 @@ function leaveRowsHTML(list){
     <td class="num">${esc(p.idNo)||'–'}</td><td>${p.rep?(fmtDate(h.moveIn)||'–'):'<span class="muted">–</span>'}</td><td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l" style="white-space:nowrap">${phoneCell(p.phone)}</td><td class="l">${p.rep?esc(h.note||''):''}</td></tr>`).join('')||'<tr><td class="l muted" colspan="8">Chưa có ai chuyển đi.</td></tr>';
 }
 function leaveSummary(list){const rooms=new Set(list.map(x=>x.h.roomId)).size;return `${list.length} người · ${rooms} phòng`}
+/* v5.41: đưa người thuê sang "Người chuyển đi" từ nhiều nơi; phòng đã đổi "Trống" nhưng còn người cũng chuyển được */
+const roomPpl=r=>peopleOf(r).filter(p=>p.name||p.idNo);
+const stuckRooms=()=>DB.rooms.filter(r=>r.status!=='occupied'&&roomPpl(r).length);
+const histPick=p=>({rep:p.rep,name:p.name,idNo:p.idNo,dob:p.dob,sex:p.sex,hk:p.hk,hkOwner:p.hkOwner,group:p.group,ttPlace:p.ttPlace,phone:p.phone,plate:p.plate,tt1:p.tt1,tt2:p.tt2,note:p.note});
+function leavePickModal(){
+  const occ=DB.rooms.filter(r=>r.status==='occupied'&&roomPpl(r).length);
+  if(!occ.length)return toast('Không có phòng đang thuê nào có người ở','bad');
+  openModal('Ghi nhận trả phòng',`<label class="f">Chọn phòng trả<select id="lvroom">${occ.map(r=>{const p=roomPpl(r);return `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(p[0].name||p[0].idNo)}${p.length>1?' (+'+(p.length-1)+' người)':''}</option>`}).join('')}</select></label>
+    <p class="muted sm">Bước tiếp theo là phiếu quyết toán. Khi bấm <b>Xác nhận trả phòng</b>, mọi người trong phòng được chuyển sang danh sách Người chuyển đi.</p>`,
+    `<button class="btn" data-act="mclose">Hủy</button><button class="btn primary" data-act="leavepickgo">Tiếp tục</button>`);
+}
+function leaveQuickModal(id){
+  const r=roomById(id),ppl=roomPpl(r);
+  openModal(`Chuyển người phòng ${id} sang Người chuyển đi`,`<div class="fg"><label class="f">Ngày chuyển đi<input id="qdate" type="date" value="${todayISO()}"></label><label class="f">Ghi chú<input id="qnote" type="text"></label></div>
+    <p style="margin:10px 0 4px"><b>${ppl.length} người:</b> ${ppl.map(p=>esc(p.name||p.idNo)+(p.rep?' (đại diện)':'')).join(' · ')}</p>
+    <p class="muted sm" style="margin:0">Cách này không tính tiền, không cấn trừ cọc${r.tenant.deposit?' (đang giữ '+money(r.tenant.deposit)+'đ)':''}. Phòng sẽ chuyển sang “Trống”.${r.status==='occupied'?' Cần tính tiền thì chọn “Quyết toán tiền”.':''}</p>`,
+    `<button class="btn" data-act="mclose">Hủy</button>${r.status==='occupied'?`<button class="btn" data-act="moveout" data-room="${esc(id)}">Quyết toán tiền</button>`:''}<button class="btn primary" data-act="leavequicksave" data-room="${esc(id)}">Chuyển, không quyết toán</button>`);
+}
+function stuckBanner(){
+  const L=stuckRooms();if(!L.length)return '';
+  return `<div class="banner">${icon('alert',20)}<div class="grow"><b>${L.length} phòng đã “Trống” nhưng người thuê chưa được chuyển sang Người chuyển đi</b></div>${L.map(r=>`<button class="btn sm primary" data-act="leavequick" data-room="${esc(r.id)}">Chuyển phòng ${esc(r.id)}</button>`).join('')}</div>`;
+}
 function vLeave(){
   const all=leaveAll(),months=[...new Set(DB.history.map(h=>(h.moveOut||'').slice(0,7)).filter(Boolean))].sort().reverse(),list=leaveFiltered();
   if(UI.leaveMonth!=='all'&&!months.includes(UI.leaveMonth))UI.leaveMonth='all';
-  return `<div class="tools"><span class="muted grow" id="leaveSum">${leaveSummary(list)}${all.length!==list.length?` (trên tổng ${all.length} người đã chuyển đi)`:''}</span>
+  return `${stuckBanner()}<div class="tools"><span class="muted grow" id="leaveSum">${leaveSummary(list)}${all.length!==list.length?` (trên tổng ${all.length} người đã chuyển đi)`:''}</span>
     <select data-change="leavemonth" aria-label="Lọc theo tháng" style="width:auto"><option value="all">Tất cả các tháng</option>${months.map(m=>`<option value="${m}" ${m===UI.leaveMonth?'selected':''}>Tháng ${m.slice(5)}/${m.slice(0,4)}</option>`).join('')}</select>
     <input type="search" id="leaveQ" placeholder="Tìm phòng, tên, CCCD" value="${esc(UI.leaveQ||'')}" aria-label="Tìm người chuyển đi">
-    <button class="btn primary" data-act="phonemgr" data-scope="old" ${all.length?'':'disabled'} title="Nhập số điện thoại cho người đã chuyển đi">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="old" title="Soạn thư chúc mừng lễ, Tết gửi người đã chuyển đi">Thư chúc mừng</button><button class="btn" data-act="leavexlsx" ${all.length?'':'disabled'}>${icon('down',16)}Tải file Excel</button></div>
+    <button class="btn primary" data-act="leavepick">Ghi nhận trả phòng</button><button class="btn" data-act="phonemgr" data-scope="old" ${all.length?'':'disabled'} title="Nhập số điện thoại cho người đã chuyển đi">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="old" title="Soạn thư chúc mừng lễ, Tết gửi người đã chuyển đi">Thư chúc mừng</button><button class="btn" data-act="leavexlsx" ${all.length?'':'disabled'}>${icon('down',16)}Tải file Excel</button></div>
   <div class="tw fit ppl"><table><thead><tr><th>Ngày chuyển đi</th><th class="l">Phòng</th><th class="l">Họ và tên</th><th>CMND/CCCD</th><th>Ngày thuê</th><th>Tạm trú (từ → đến)</th><th class="l">Điện thoại</th><th class="l">Ghi chú</th></tr></thead>
   <tbody id="leaveBody">${leaveRowsHTML(list)}</tbody></table></div>
-  <p class="muted sm" style="margin:0">Khi bấm <b>Trả phòng</b> ở mục Phòng &amp; khách, tất cả người đang ở phòng đó (đại diện và người ở cùng) tự động được ghi vào danh sách này, kèm số điện thoại để hằng năm gửi thư chúc mừng lễ, Tết. Nhớ báo xóa tạm trú cho những người đã chuyển đi. Bản ghi trả phòng cũ (trước v5.3) chỉ có tên, không có CCCD.</p>`;
+  <p class="muted sm" style="margin:0">Khi bấm <b>Ghi nhận trả phòng</b> ở đây, hoặc <b>Trả phòng</b> ở mục Phòng &amp; khách và Người ở &amp; tạm trú, tất cả người đang ở phòng đó (đại diện và người ở cùng) tự động được ghi vào danh sách này, kèm số điện thoại để hằng năm gửi thư chúc mừng lễ, Tết. Nhớ báo xóa tạm trú cho những người đã chuyển đi. Bản ghi trả phòng cũ (trước v5.3) chỉ có tên, không có CCCD.</p>`;
 }
 async function leaveXLSX(){
   try{await ensureXLSX()}catch(e){return toast('Chưa tải được thư viện Excel (cần Internet).','bad')}
@@ -1926,7 +1948,7 @@ function vRooms(){
     <div><span class="chip ${r.status==='occupied'?'ok':''}">${r.status==='occupied'?'Đang thuê':'Trống'}</span></div>
     <div class="row full" style="gap:5px;justify-content:flex-end">${r.status==='occupied'?`<button class="btn sm" data-act="memquick" data-room="${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}Người</button>`:''}<button class="btn sm" data-act="roomedit" data-room="${esc(r.id)}">${icon('edit',14)}Sửa</button>${r.status==='occupied'?`<button class="btn sm" data-act="moveout" data-room="${esc(r.id)}">Trả phòng</button>`:''}</div></div>`).join('');
   const hist=DB.history.slice().reverse().map(h=>`<tr><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l">${esc(h.name)}${(h.members||[]).length?` <span class="muted sm">+ ${h.members.length} người ở cùng</span>`:''}</td><td>${fmtDate(h.moveIn)||'–'}</td><td>${fmtDate(h.moveOut)}</td><td class="num">${money(h.deposit)}</td><td class="num">${money(h.refund)}${h.settle&&h.settle.collect>0?`<div class="sm" style="color:var(--bad)">khách trả ${money(h.settle.collect)}</div>`:''}</td><td class="l">${esc(h.note||'')}${h.settle?`<div class="muted sm">Quyết toán ${esc(monthLabel(h.settle.month).toLowerCase())}: ${money(h.settle.total)}đ${h.settle.prorate?' ('+h.settle.days+'/'+h.settle.dim+' ngày)':''}</div>`:''}</td></tr>`).join('');
-  return `<div class="tools"><span class="muted grow">${occ} phòng đang thuê · ${DB.rooms.length-occ} trống · tổng tiền cọc ${money(DB.rooms.reduce((a,r)=>a+(r.status==='occupied'?r.tenant.deposit||0:0),0))}đ</span><button class="btn primary" data-act="roomedit" data-room="">${icon('plus',16)}Thêm phòng</button></div>
+  return `${stuckBanner()}<div class="tools"><span class="muted grow">${occ} phòng đang thuê · ${DB.rooms.length-occ} trống · tổng tiền cọc ${money(DB.rooms.reduce((a,r)=>a+(r.status==='occupied'?r.tenant.deposit||0:0),0))}đ</span><button class="btn primary" data-act="roomedit" data-room="">${icon('plus',16)}Thêm phòng</button></div>
   <div class="lst"><div class="lrow head room-g"><div>Phòng</div><div>Khách thuê</div><div>Ngày thuê</div><div class="right">Tiền cọc</div><div>Tiền phòng</div><div class="right">Người</div><div>Tình trạng</div><div></div></div>${rows}</div>
   ${DB.history.length?`<div class="card"><h2>Lịch sử trả phòng</h2><div class="tw"><table><thead><tr><th class="l">Phòng</th><th class="l">Khách</th><th>Ngày thuê</th><th>Ngày trả</th><th>Tiền cọc</th><th>Hoàn cọc</th><th class="l">Ghi chú</th></tr></thead><tbody>${hist}</tbody></table></div></div>`:''}`;
 }
@@ -3317,6 +3339,12 @@ document.addEventListener('click',async e=>{
    case 'roomsave':saveRoom(id);break;
    case 'roomdel':{const used=Object.values(DB.months).some(x=>x.recs[id]);if(used)return toast('Phòng này đã có số liệu trong các tháng, không xóa được. Hãy đặt tình trạng “Trống”.','bad');DB.rooms=DB.rooms.filter(r=>r.id!==id);save();closeModal(true);render();break}
    case 'moveout':moveOutModal(id);break;
+   case 'leavepick':leavePickModal();break;
+   case 'leavepickgo':moveOutModal($('#lvroom').value);break;
+   case 'leavequick':leaveQuickModal(id);break;
+   case 'leavequicksave':{const date=$('#qdate').value||todayISO(),note=$('#qnote').value.trim();await snapshot('Trước khi chuyển người phòng '+id);const r=roomById(id),ppl=roomPpl(r);if(!ppl.length)break;
+      DB.history.push({roomId:id,name:r.tenant.name,moveIn:r.tenant.moveIn,moveOut:date,deposit:r.tenant.deposit||0,refund:0,note,members:(r.members||[]).map(x=>x.name).filter(Boolean),people:ppl.map(histPick)});
+      r.tenant={name:'',phone:'',idNo:'',moveIn:'',deposit:0,note:''};r.members=[];r.status='vacant';save();closeModal(true);render();toast('Đã chuyển '+ppl.length+' người phòng '+id+' sang Người chuyển đi');break}
    case 'moveoutsave':{await snapshot('Trước khi trả phòng '+id);const r=roomById(id),dep=r.tenant.deposit||0,refund=parseInt0($('#mrefund').value)||0,v=settleRead(),S=settleCalc(id,v);
       DB.history.push({roomId:id,name:r.tenant.name,moveIn:r.tenant.moveIn,moveOut:v.date,deposit:dep,refund,note:$('#mnote').value.trim(),members:(r.members||[]).map(x=>x.name).filter(Boolean),
         settle:{month:S.mk,days:S.days,dim:S.dim,prorate:v.prorate,lines:S.lines.map(x=>({label:x.label,amt:x.amt})),total:S.total,paid:S.paid,need:S.need,collect:S.collect},
@@ -3443,12 +3471,15 @@ function saveRoom(oldId){
   const g=i=>parseInt0($('#'+i).value)||0;
   const r=isNew?{id,tenant:{}}:roomById(id);const hc0=isNew?0:headCount(r),occ0=isNew?null:r.occupants;
   Object.assign(r,{type:$('#rtype').value,rentMode:$('#rmode').value,base:g('rbase'),fixed:g('rfixed'),trash:g('rtrash'),anqp:g('ranqp'),internet:g('rnet'),cable:g('rcable'),occupants:Math.max(0,g('rocc')),status:$('#rstatus').value});
+  const leaving=r.status!=='occupied';
   r.tenant=Object.assign({},r.tenant,{name:$('#tname').value.trim(),phone:$('#tphone').value.trim(),idNo:$('#tid').value.trim(),moveIn:$('#tdate').value,deposit:g('tdep'),note:$('#tnote').value.trim(),tt1:$('#ttf').value,tt2:$('#ttt').value,tv1:$('#tvf').value,tv2:$('#tvt').value,dob:$('#tdob').value,sex:$('#tsex').value,hk:$('#thk').value.trim(),hkOwner:$('#thko').value.trim(),group:$('#tgrp').value.trim(),ttPlace:$('#ttpl').value.trim(),plate:$('#tplate').value.trim().toUpperCase(),student:$('#tstu').value==='1',school:$('#tschool').value.trim()});
   r.members=$$('#memRows .memrow').map(row=>({name:$('.m-name',row).value.trim(),idNo:$('.m-id',row).value.trim(),tt1:$('.m-tt1',row).value,tt2:$('.m-tt2',row).value,tv1:$('.m-tv1',row).value,tv2:$('.m-tv2',row).value,dob:$('.m-dob',row).value,sex:$('.m-sex',row).value,hk:$('.m-hk',row).value.trim(),hkOwner:$('.m-hko',row).value.trim(),group:$('.m-grp',row).value.trim(),phone:$('.m-ph',row).value.trim(),ttPlace:$('.m-tpl',row).value.trim(),plate:$('.m-plate',row).value.trim().toUpperCase(),note:$('.m-note',row).value.trim(),student:$('.m-stu',row).checked,school:$('.m-school',row).value.trim()})).filter(x=>x.name||x.idNo||x.tt1||x.tt2||x.tv1||x.tv2);
   const lk=latestKey(),hc1=headCount(r);let syncMsg='';
   if(r.status==='occupied'&&hc1>0&&hc1!==hc0){r.occupants=hc1;delete r.occManual;syncMsg=`Số người ở phòng ${id} đã cập nhật theo danh sách: ${hc1} người`;const mm=DB.months[lk];if(mm&&!mm.locked&&mm.recs[id])mm.recs[id].people=hc1}
   else if(!isNew&&r.occupants!==occ0){if(hc1>0&&hc1!==r.occupants)r.occManual=true;else delete r.occManual;const mm=DB.months[lk];if(mm&&!mm.locked&&mm.recs[id])mm.recs[id].people=r.occupants}
+  const askLeave=!isNew&&leaving&&roomPpl(r).length>0;
   if(isNew)DB.rooms.push(r);sortRooms();syncRecs(UI.month);save();closeModal(true);render();toast(isNew?'Đã thêm phòng '+id:'Đã lưu phòng '+id);
+  if(askLeave)return leaveQuickModal(id);
   if(syncMsg)setTimeout(()=>toast(syncMsg),600);else if(hc1>0&&hc1!==r.occupants)setTimeout(()=>toast(`Lưu ý: danh sách ghi ${hc1} người nhưng số người tính tiền là ${r.occupants}.`),600);
 }
 
