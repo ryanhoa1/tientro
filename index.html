@@ -635,6 +635,7 @@ function newRec(room,k,carryDebt){
 }
 function debtFromPrev(k,roomId){
   const pk=prevKey(k);if(!pk)return 0;const pm=DB.months[pk],rec=pm.recs[roomId];if(!rec)return 0;
+  if((DB.history||[]).some(h=>h.roomId===roomId&&(h.moveOut||'').slice(0,7)>=pk))return 0; // khách cũ đã trả phòng
   const room=roomById(roomId);return Math.round(calc(room,rec,pm).total-paidOf(pm,roomId).total);
 }
 function createMonth(k){
@@ -847,7 +848,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.42 · Theo dõi cắt tạm trú</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.43 · Chốt tháng chuyển nợ</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs'].includes(UI.view);
@@ -1116,6 +1117,7 @@ function vPay(){
   const pf=(f)=>`data-act="pfilter" data-v="${f}"`;
   return `<div class="grid g4 kpi-row"><button class="card kpi kpilink" ${pf('all')}><span class="l">Phải thu</span><span class="v">${money(s.billed)}</span></button><button class="card kpi kpilink" ${pf('collected')}><span class="l">Chuyển khoản</span><span class="v">${money(s.ck)}</span></button><button class="card kpi kpilink" ${pf('collected')}><span class="l">Tiền mặt</span><span class="v">${money(s.tm)}</span></button><button class="card kpi kpilink" ${pf('open')}><span class="l">Còn thiếu</span><span class="v ${s.left>0?'neg':''}">${money(s.left)}</span></button></div>
   <div class="tools"><div class="seg" role="group" aria-label="Lọc theo tình trạng">${[['all','Tất cả'],['open','Chưa đủ'],['unpaid','Chưa thu'],['partial','Còn thiếu'],['collected','Có thu tiền'],['paid','Đã đủ']].map(([v,l])=>`<button data-act="pfilter" data-v="${v}" aria-pressed="${UI.payFilter===v}">${l}</button>`).join('')}</div>
+    ${m.locked?'':'<button class="btn primary" data-act="lock">Chốt tháng &amp; chuyển nợ</button>'}
     <input type="search" id="payQ" class="grow" placeholder="Tìm phòng hoặc tên" value="${esc(UI.payQ)}" aria-label="Tìm phòng"></div>
   <div class="fnote"><span>Đang xem: <b>${fl}</b>${UI.payQ.trim()?` · tìm “${esc(UI.payQ.trim())}”`:''} · ${rows.length}/${nAll} phòng${sumLeft>0?` · còn thiếu <b class="neg">${money(sumLeft)}đ</b>`:''}</span>${(UI.payFilter!=='all'||UI.payQ.trim())?`<button class="btn sm ghost" data-act="pclear">Bỏ lọc</button>`:''}${rows.some(x=>x.left>0)?`<button class="btn sm ghost" data-act="remind">Nhắc nợ</button>`:''}</div>
   <div class="lst"><div class="lrow head pay-g"><div>Phòng</div><div>Tên</div><div class="right">Phải thu</div><div class="right">Đã trả CK</div><div class="right">Đã trả TM</div><div class="right">Còn lại</div><div>Tình trạng</div><div></div></div><div id="payList">${lines||'<div class="lrow muted">Không có phòng phù hợp.</div>'}</div></div>
@@ -3133,9 +3135,35 @@ function doPrint(ids){
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80);
 }
 const curBatch=m=>Math.min(Math.max(1,m.curBatch||1),DB.settings.batches||3);
+/* v5.43: chốt tháng + chuyển nợ sang tháng kế; khoản thu ghi sau đó tự cập nhật nợ */
+const nextOf=k=>monthKeys().find(x=>x>k)||addMonths(k,1);
+function lockMonth(k){const m=DB.months[k];DB.rooms.forEach(r=>{const rec=m.recs[r.id];if(!rec)return;if(rec.exempt==null)rec.exempt=extraExempt(r,rec.people,m).n;if(rec.rent==null)rec.rent=rentAuto(r,rec.people,m,rec.exempt)});m.locked=true}
+function closeMonthModal(){
+  const k=UI.month,m=DB.months[k],nk=nextOf(k),nm=DB.months[nk],rows=[];let owe=0,over=0;
+  DB.rooms.forEach(r=>{if(!m.recs[r.id]||r.status!=='occupied')return;const v=debtFromPrev(nk,r.id),cur=nm&&nm.recs[r.id]?(nm.recs[r.id].debt||0):null;
+    if(v>0)owe+=v;else over-=v;if(v||(cur!==null&&cur!==v))rows.push({r,v,cur})});
+  const miss=DB.rooms.filter(r=>{const x=m.recs[r.id];return x&&r.status==='occupied'&&(x.eNew==null||x.wNew==null)}).map(r=>r.id);
+  const can=!(nm&&nm.locked);
+  openModal('Chốt '+monthLabel(k).toLowerCase(),`
+    ${miss.length?`<p style="color:var(--bad);margin:0 0 8px"><b>${miss.length} phòng chưa nhập đủ số điện/nước:</b> ${esc(miss.join(', '))}</p>`:''}
+    <p style="margin:0 0 8px">Khách còn nợ: <b class="neg">${money(owe)}đ</b>${over?` · khách trả dư: <b>${money(over)}đ</b>`:''}. Các khoản này được cộng (hoặc trừ) vào mục <b>Nợ tháng trước</b> của ${monthLabel(nk).toLowerCase()}.</p>
+    ${rows.length?`<div class="tw"><table><thead><tr><th class="l">Phòng</th><th class="l">Khách</th><th>Nợ chuyển sang</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="l"><b>${esc(x.r.id)}</b></td><td class="l">${esc(x.r.tenant.name)}</td><td class="num">${money(x.v)}${x.cur!==null&&x.cur!==x.v?`<div class="muted sm">đang ghi ${money(x.cur)}, sẽ thay</div>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Không có phòng nào còn nợ.</p>'}
+    <p class="muted sm" style="margin:8px 0 0">Sau khi chốt không sửa được số điện nước và phí của ${monthLabel(k).toLowerCase()}, vẫn ghi nhận thu tiền được.${can?'':' '+monthLabel(nk)+' đã chốt nên không chuyển nợ được.'}</p>`,
+    `<button class="btn" data-act="mclose">Hủy</button><button class="btn" data-act="closeonly">Chỉ chốt</button>${can?`<button class="btn primary" data-act="closenext">Chốt &amp; chuyển sang ${monthLabel(nk).toLowerCase()}</button>`:''}`);
+}
+function carryKeep(fn){ /* phòng nào đang để nợ đúng theo số tự tính thì tính lại sau khi khoản thu thay đổi; số nhập tay giữ nguyên */
+  const auto=[];monthKeys().forEach(k=>{const m=DB.months[k];if(m.locked||!prevKey(k))return;Object.keys(m.recs).forEach(id=>{if(roomById(id)&&(m.recs[id].debt||0)===debtFromPrev(k,id))auto.push([k,id])})});
+  fn();auto.forEach(([k,id])=>{DB.months[k].recs[id].debt=debtFromPrev(k,id)});
+}
+function payNotice(k,pid,method,amount){ /* báo ngay phần được ghi vào Sổ thuế */
+  const e=taxLedger().find(x=>x.k===k&&x.pid===pid);if(!e)return 'Đã ghi nhận khoản thu';
+  const mo=(UI.tax&&UI.tax.basis==='date'&&e.date)?e.date.slice(0,7):k;
+  if(CFG.taxSel&&!CFG.taxSel.includes(mo))taxSetSel([...CFG.taxSel,mo]);
+  return `Đã ghi nhận ${method==='ck'?'CK':'tiền mặt'} ${money(amount)}đ · Sổ thuế ${monthLabel(mo).toLowerCase()}: ${e.rent>0?'tiền phòng '+money(e.rent)+'đ':'không có tiền phòng trong khoản này'}`;
+}
 function addPayment(id,method,amount,date,batch,note){
   const m=DB.months[UI.month];if(!(amount>0))return false;
-  (m.payments[id]=m.payments[id]||[]).push({id:uid(),date,method,amount:Math.round(amount),note:note||'',batch:batch||1});save();return true;
+  const pid=uid();carryKeep(()=>(m.payments[id]=m.payments[id]||[]).push({id:pid,date,method,amount:Math.round(amount),note:note||'',batch:batch||1}));save();return payNotice(UI.month,pid,method,Math.round(amount));
 }
 
 /* Ở bộ lọc "Chưa nhập": phòng nhập đủ điện + nước và đã rời ô nhập thì tự biến mất, bộ đếm tăng lên */
@@ -3266,8 +3294,13 @@ document.addEventListener('click',async e=>{
    case 'debtclearall':{$$('#debtForm tbody tr').forEach(tr=>{$('.dd',tr).value='none';$('.da',tr).value='';$('.dn',tr).value=''});debtSum();break}
    case 'debtsave':{if(m.locked)break;let n=0;$$('#debtForm tbody tr').forEach(tr=>{const rec=m.recs[tr.dataset.room];if(!rec)return;const d=debtRead(tr);if((rec.debt||0)!==d.v||(rec.debtNote||'')!==d.note)n++;rec.debt=d.v;if(d.note)rec.debtNote=d.note;else delete rec.debtNote});save();closeModal(true);render();toast(n?`Đã lưu nợ tháng trước (${n} phòng thay đổi)`:'Không có thay đổi')}break;
    case 'gomonth':UI.view='dash';setMonth(el.dataset.m);break;
-   case 'lock':confirmBox('Chốt '+monthLabel(UI.month).toLowerCase(),'Sau khi chốt, số điện nước và các khoản phí của tháng không sửa được nữa (vẫn ghi nhận thu tiền). Tiền phòng đang tự tính sẽ được cố định lại để các thay đổi giá sau này không làm lệch tháng cũ.','Chốt tháng',()=>{
-      DB.rooms.forEach(r=>{const rec=m.recs[r.id];if(!rec)return;if(rec.exempt==null)rec.exempt=extraExempt(r,rec.people,m).n;if(rec.rent==null)rec.rent=rentAuto(r,rec.people,m,rec.exempt)});m.locked=true;save();render();toast('Đã chốt tháng');if(CFG.driver&&Sync.driver)Sync.driver.backup(JSON.stringify(DB),`TienTro_backup_${UI.month}_chot.json`,true).catch(()=>{})},false);break;
+   case 'lock':closeMonthModal();break;
+   case 'closeonly':case 'closenext':{const k=UI.month,go=a==='closenext';await snapshot('Trước khi chốt '+monthLabel(k).toLowerCase());
+      lockMonth(k);closeModal(true);
+      if(go){const nk=nextOf(k);let nm=DB.months[nk];if(!nm)nm=createMonth(nk);else if(!nm.locked){syncRecs(nk);Object.keys(nm.recs).forEach(id=>{if(m.recs[id])nm.recs[id].debt=debtFromPrev(nk,id)})}
+        save();UI.view='entry';setMonth(nk);toast('Đã chốt '+monthLabel(k).toLowerCase()+' và chuyển nợ sang '+monthLabel(nk).toLowerCase())}
+      else{save();render();toast('Đã chốt tháng')}
+      if(CFG.driver&&Sync.driver)Sync.driver.backup(JSON.stringify(DB),`TienTro_backup_${k}_chot.json`,true).catch(()=>{});break}
    case 'unlock':m.locked=false;save();render();toast('Đã mở khóa tháng');break;
    case 'memadd':{const box=$('#memRows');if(box){box.insertAdjacentHTML('beforeend',memRowHTML({}));const l=box.lastElementChild;l.scrollIntoView({block:'nearest'});$('.m-name',l).focus()}break}
    case 'memquick':{roomModal(id);const box=$('#memRows');if(box){box.insertAdjacentHTML('beforeend',memRowHTML({}));const l=box.lastElementChild;l.scrollIntoView({block:'nearest'});$('.m-name',l).focus()}break}
@@ -3317,10 +3350,10 @@ document.addEventListener('click',async e=>{
    case 'detail':detailModal(id);break;
    case 'recalcdebt':{const rec=m.recs[id];rec.debt=debtFromPrev(UI.month,id);save();detailModal(id);toast('Đã tính lại nợ từ tháng trước: '+money(rec.debt)+'đ');break}
    case 'pay':payModal(id);break;
-   case 'payquick':{const left=calc(roomById(id),m.recs[id],m).total-paidOf(m,id).total;if(addPayment(id,el.dataset.m,left,todayISO(),curBatch(m),''))render();break}
-   case 'payadd':{const amt=parseInt0($('#pa').value);if(!(amt>0))return toast('Hãy nhập số tiền lớn hơn 0','bad');addPayment(id,$('#pm').value,amt,$('#pd').value,+$('#pb').value,$('#pn').value.trim());payModal(id);toast('Đã ghi nhận khoản thu');break}
-   case 'paydel':m.payments[id]=(m.payments[id]||[]).filter(p=>p.id!==el.dataset.id);save();payModal(id);break;
-   case 'clearpays':confirmBox('Xóa khoản thu','Xóa toàn bộ khoản thu và khoản trừ của '+monthLabel(UI.month).toLowerCase()+'?','Xóa hết',()=>{m.payments={};m.deductions=[];save();render()});break;
+   case 'payquick':{const left=calc(roomById(id),m.recs[id],m).total-paidOf(m,id).total;const msg=addPayment(id,el.dataset.m,left,todayISO(),curBatch(m),'');if(msg){render();toast(msg)}break}
+   case 'payadd':{const amt=parseInt0($('#pa').value);if(!(amt>0))return toast('Hãy nhập số tiền lớn hơn 0','bad');const msg=addPayment(id,$('#pm').value,amt,$('#pd').value,+$('#pb').value,$('#pn').value.trim());payModal(id);if(msg)toast(msg);break}
+   case 'paydel':carryKeep(()=>{m.payments[id]=(m.payments[id]||[]).filter(p=>p.id!==el.dataset.id)});save();payModal(id);break;
+   case 'clearpays':confirmBox('Xóa khoản thu','Xóa toàn bộ khoản thu và khoản trừ của '+monthLabel(UI.month).toLowerCase()+'?','Xóa hết',()=>{carryKeep(()=>{m.payments={}});m.deductions=[];save();render()});break;
    case 'dedadd':{const b=+el.dataset.b,l=$('#dl'+b).value.trim(),v=parseInt0($('#da'+b).value);if(!l||!(v>0))return toast('Nhập tên khoản trừ và số tiền','bad');m.deductions.push({id:uid(),batch:b,label:l,amount:v});save();render();break}
    case 'dedfill':{const b=+el.dataset.b,s=monthStats(UI.month),w=el.dataset.w;m.deductions.push({id:uid(),batch:b,label:w==='trash'?'Tiền rác':'Tiền điện',amount:w==='trash'?s.trash:s.elecTotal});save();render();break}
    case 'deddel':m.deductions=m.deductions.filter(d=>d.id!==el.dataset.id);save();render();break;
