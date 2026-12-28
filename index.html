@@ -815,6 +815,7 @@ const NAV=[
  {id:'leave',label:'Người chuyển đi',icon:'door',title:'Danh sách người chuyển đi'},
  {id:'cut',label:'Cắt tạm trú',icon:'file',title:'Cắt tạm trú · hồ sơ xóa đăng ký'},
  {id:'docs',label:'Hợp đồng & CT01',icon:'file',title:'Hợp đồng ở nhờ · Thanh lý · Tờ khai CT01 (tạm trú)'},
+ {id:'license',label:'Giấy phép KD',icon:'file',title:'Giấy phép hộ kinh doanh'},
  {id:'maint',label:'Chi phí bảo trì',icon:'wrench',title:'Chi phí bảo trì nhà trọ (trừ vào chốt sổ đợt 1)'},
  {id:'report',label:'Báo cáo',icon:'chart',title:'Báo cáo'},
  {id:'tax',label:'Sổ thuế',icon:'file',title:'Sổ thuế · doanh thu tiền phòng'},
@@ -849,10 +850,10 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.45 · Hồ sơ cắt tạm trú</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.46 · Giấy phép kinh doanh</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
-  const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs','cut'].includes(UI.view);
+  const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs','cut','license'].includes(UI.view);
   $('#top').innerHTML=`<button class="btn icon ghost" id="menuBtn" data-act="menu" aria-label="Mở menu">${icon('menu',20)}</button><h1>${cur.title}</h1>`+
     (showM?`<div class="mswitch"><button data-act="mprev" ${i<=0?'disabled':''} aria-label="Tháng trước">${icon('l')}</button>
       <select id="mSel" data-change="msel" aria-label="Chọn tháng">${ks.slice().reverse().map(x=>`<option value="${x}" ${x===k?'selected':''}>${monthLabel(x)}</option>`).join('')}</select>
@@ -866,7 +867,7 @@ function renderChrome(){
 function render(){
   if(syncRecs(UI.month))save();
   renderChrome();
-  const V={dash:vDash,entry:vEntry,table:vTable,pay:vPay,remind:vRemind,recon:vRecon,notice:vNotice,rooms:vRooms,people:vPeople,leave:vLeave,cut:vCut,docs:vDocs,report:vReport,maint:vMaint,tax:vTax,settings:vSettings}[UI.view];
+  const V={dash:vDash,entry:vEntry,table:vTable,pay:vPay,remind:vRemind,recon:vRecon,notice:vNotice,rooms:vRooms,people:vPeople,leave:vLeave,cut:vCut,license:vLic,docs:vDocs,report:vReport,maint:vMaint,tax:vTax,settings:vSettings}[UI.view];
   $('#view').classList.toggle('wide',UI.view==='table'||UI.view==='people'||UI.view==='leave'||UI.view==='tax');$('#view').innerHTML=`<div id="syncWarn">${syncWarn()}</div>`+V();
   $('#side').classList.remove('open');
   if(UI.view==='entry')refreshEntryHead();
@@ -2239,7 +2240,7 @@ function docPages(src,T){
   return out;
 }
 const docJoin=a=>a.map((h,i)=>`<div class="dpg"${i?' style="page-break-before:always"':''}>${h}</div>`).join('');
-function docEnsureCss(){if(!document.getElementById('docCss')){const s=document.createElement('style');s.id='docCss';s.textContent=DOC_CSS+`
+function docEnsureCss(){if(!document.getElementById('docCss')){const s=document.createElement('style');s.id='docCss';s.textContent=DOC_CSS+LIC_CSS+`
 .docprev{overflow-x:auto;padding:4px 0}
 .docprev .dpg{width:794px;max-width:none;min-height:1000px;margin:0 auto 14px;padding:15mm 15mm 15mm 22mm;box-sizing:border-box;box-shadow:0 2px 12px rgba(0,0,0,.25);border-radius:2px}
 .docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -2459,6 +2460,76 @@ function vCut(){
     ${copy}
     <p class="muted sm">Công an giải quyết trong 3 ngày làm việc khi hồ sơ hợp lệ. Người thuê đã đăng ký tạm trú ở nơi mới thì hỏi Công an phường trước khi nộp. Mục này soạn theo quy định tra cứu ngày 28/12/2026, mẫu Thông báo do app tự soạn (không phải biểu mẫu nhà nước).</p></div>
   <div class="card"><h2>5. Theo dõi</h2><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="cutsub" ${n?'':'disabled'}>Đã nộp hồ sơ</button><button class="btn primary" data-act="cutdone" ${n?'':'disabled'}>Công an đã xóa → Đã cắt</button></div></div>`;
+}
+
+/* ---------- v5.46: Giấy phép hộ kinh doanh (bản chép thông tin + ảnh bản chính) ---------- */
+/* Nội dung và ảnh nằm trong dữ liệu của chủ trọ (DB.license), không ghi vào mã nguồn app */
+const LIC_F=[['so','Số giấy chứng nhận'],['coquan','Cơ quan cấp'],['lan0','Đăng ký lần đầu'],['lan','Đăng ký thay đổi (mỗi lần một dòng)','area'],
+ ['ten','Tên hộ kinh doanh'],['diadiem','Địa điểm kinh doanh','area'],['dt','Điện thoại'],['fax','Fax'],['email','Email'],['web','Website'],
+ ['nganh','Ngành, nghề kinh doanh','area'],['von','Vốn kinh doanh'],['daidien','Họ và tên đại diện hộ kinh doanh'],['gt','Giới tính'],['ns','Sinh ngày'],['dantoc','Dân tộc'],['qt','Quốc tịch'],
+ ['cccd','Căn cước công dân số'],['ngaycap','Ngày cấp'],['noicap','Nơi cấp'],['hktt','Nơi đăng ký hộ khẩu thường trú','area'],['choo','Chỗ ở hiện tại','area'],['nguoiky','Người ký trên giấy'],
+ ['ghichu','Ghi chú thêm khi gửi (không có trên giấy phép, vd địa chỉ theo đơn vị hành chính mới)','area']];
+const lic=()=>DB.license||(DB.license={f:{},img:''});
+const licHas=()=>!!(DB.license&&(DB.license.img||Object.values(DB.license.f||{}).some(Boolean)));
+function licDocPage(){
+  const f=(DB.license||{}).f||{},v=k=>esc(f[k]||'').replace(/\n/g,'<br>');
+  const row=(l,k)=>`<tr><th>${l}</th><td>${v(k)||'&nbsp;'}</td></tr>`;
+  const sec=t=>`<tr><td colspan="2" class="lsec">${t}</td></tr>`;
+  return `<p class="dttl" style="margin:0 0 2pt">THÔNG TIN ĐĂNG KÝ HỘ KINH DOANH</p>
+  <p class="dc dit dsm">Bản chép lại từ Giấy chứng nhận đăng ký hộ kinh doanh, không thay thế bản chính hoặc bản sao chứng thực</p>
+  <table class="lt">${sec('Giấy chứng nhận')}${row('Số','so')}${row('Cơ quan cấp','coquan')}${row('Đăng ký lần đầu','lan0')}${row('Đăng ký thay đổi','lan')}${row('Người ký','nguoiky')}
+  ${sec('Hộ kinh doanh')}${row('Tên hộ kinh doanh','ten')}${row('Địa điểm kinh doanh','diadiem')}${row('Điện thoại','dt')}${row('Fax','fax')}${row('Email','email')}${row('Website','web')}${row('Ngành, nghề kinh doanh','nganh')}${row('Vốn kinh doanh','von')}
+  ${sec('Đại diện hộ kinh doanh')}${row('Họ và tên','daidien')}${row('Giới tính','gt')}${row('Sinh ngày','ns')}${row('Dân tộc','dantoc')}${row('Quốc tịch','qt')}${row('Số CCCD','cccd')}${row('Ngày cấp','ngaycap')}${row('Nơi cấp','noicap')}${row('Hộ khẩu thường trú','hktt')}${row('Chỗ ở hiện tại','choo')}</table>
+  ${f.ghichu?`<p style="margin-top:6pt"><b>Ghi chú của chủ hộ:</b> ${v('ghichu')}</p>`:''}`;
+}
+const licImgPage=()=>`<p class="dc db" style="margin:0 0 6pt">Ảnh chụp Giấy chứng nhận đăng ký hộ kinh doanh</p><p class="dc"><img src="${DB.license.img}" alt="Ảnh giấy chứng nhận" style="max-width:100%;max-height:250mm"></p>`;
+const licPages=()=>licHas()?[licDocPage(),...(DB.license.img?[licImgPage()]:[])]:[];
+const LIC_CSS=`.dpg table.lt{width:100%;margin-top:8pt;font-size:11.5pt;line-height:1.25}
+.dpg table.lt th,.dpg table.lt td{border:1px solid #999;padding:2.5pt 6pt;text-align:left;vertical-align:top}
+.dpg table.lt th{width:30%;background:#f1f4f3;font-weight:bold}
+.dpg table.lt td.lsec{font-weight:bold;background:#d9efe8;text-transform:uppercase;font-size:10.5pt}`;
+function licPrint(){
+  const pages=licPages();if(!pages.length)return toast('Chưa có giấy phép trong app','bad');
+  docEnsureCss();const root=$('#print-root');root.className='doc';root.innerHTML=docJoin(pages);
+  const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:12mm 14mm 12mm 20mm}';document.head.appendChild(st);
+  const title=document.title;document.title='Giay_phep_kinh_doanh_'+todayISO();document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');root.innerHTML='';root.className='';st.remove();document.title=title;window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  Promise.all([...root.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>window.print());
+}
+async function licShare(){ // PDF ảnh chụp bản chính: chia sẻ trên điện thoại hoặc tải về
+  if(!(DB.license&&DB.license.img))return toast('Chưa có ảnh giấy phép','bad');
+  try{const bin=atob(DB.license.img.split(',')[1]),a=Uint8Array.from(bin,c=>c.charCodeAt(0)),pdf=await cutImagesPDF([new File([a],'giay_phep.jpg',{type:'image/jpeg'})]),name='Giay_phep_kinh_doanh.pdf';
+    const file=new File([pdf],name,{type:'application/pdf'});
+    if(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(x){if(x.name==='AbortError')return}}
+    saveBlob(pdf,name);toast('Đã tải file PDF giấy phép');
+  }catch(e){toast('Không tạo được PDF: '+(e.message||e),'bad')}
+}
+async function licSetImage(file){
+  try{const im=await cutLoadImg(file),k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    lic().img=c.toDataURL('image/jpeg',.8);save();render();toast('Đã lưu ảnh giấy phép');
+  }catch(e){toast('Không đọc được ảnh. Hãy dùng ảnh JPG hoặc PNG.','bad')}
+}
+async function licImport(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){return toast('Tệp không đọc được','bad')}
+  if(!d||d.tientroLicense!==1||!d.f)return toast('Đây không phải tệp giấy phép. Hãy chọn giay_phep.json','bad');
+  const f={};LIC_F.forEach(([k])=>{if(typeof d.f[k]==='string')f[k]=d.f[k]});
+  const apply=()=>{DB.license={f,img:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.img||'')?d.img:''};save();render();toast('Đã đưa giấy phép vào app')};
+  if(licHas())confirmBox('Thay giấy phép đang lưu?','Nội dung và ảnh hiện có sẽ được thay bằng tệp vừa chọn.','Thay',apply,false);else apply();
+}
+function vLic(){
+  const has=licHas(),f=(DB.license||{}).f||{},img=(DB.license||{}).img;
+  docEnsureCss();
+  const inp=([k,l,t])=>`<label class="f ${t?'full':''}">${l}${t?`<textarea rows="2" data-lic="${k}">${esc(f[k]||'')}</textarea>`:`<input type="text" data-lic="${k}" value="${esc(f[k]||'')}">`}</label>`;
+  return `<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn primary" data-act="licprint" ${has?'':'disabled'}>${icon('file',16)}In / lưu PDF gửi Công an</button>
+      <button class="btn" data-act="licshare" ${img?'':'disabled'}>${icon('down',16)}Gửi / tải ảnh bản chính (PDF)</button>
+      <button class="btn" data-act="licpick" data-v="licJson">Nhập tệp giấy phép</button><button class="btn" data-act="licpick" data-v="licImg">${img?'Đổi ảnh':'Thêm ảnh'}</button>
+      <input type="file" id="licJson" accept=".json,application/json" hidden><input type="file" id="licImg" accept="image/jpeg,image/png" hidden></div>
+    ${has?'':'<p class="muted" style="margin:10px 0 0">Bấm <b>Nhập tệp giấy phép</b> và chọn <b>giay_phep.json</b> (làm một lần).</p>'}
+    <details class="mgr-sec" style="margin-top:12px"><summary><b>Sửa nội dung</b> <span class="muted sm">(khi giấy phép được cấp lại hoặc thay đổi)</span></summary><div class="fg" style="margin-top:8px">${LIC_F.map(inp).join('')}</div></details></div>
+  ${has?`<div class="docprev">${docJoin(licPages())}</div>`:''}`;
 }
 
 /* ---------- Báo cáo ---------- */
@@ -3444,6 +3515,9 @@ document.addEventListener('change',e=>{
   else if(c==='noticedate'){UI.noticeDate=t.value||null;render()}
   else if(c==='noticeroom'){UI.noticeRoom=t.value;render()}
   else if(c==='peoplesort'){UI.peopleSort=t.value;render()}
+  else if(t.id==='licImg'){if(t.files[0])licSetImage(t.files[0]);t.value=''}
+  else if(t.id==='licJson'){if(t.files[0])licImport(t.files[0]);t.value=''}
+  else if(t.dataset&&t.dataset.lic){lic().f[t.dataset.lic]=t.value.trim();save();render()}
   else if(c==='cutsel'){const st=cutState();st.sel[t.dataset.k]=t.checked;render()}
   else if(c==='cutgroup'){cutState().group=t.checked}
   else if(c==='cutfield')cutSetField(t);
@@ -3601,6 +3675,9 @@ document.addEventListener('click',async e=>{
    case 'roomdel':{const used=Object.values(DB.months).some(x=>x.recs[id]);if(used)return toast('Phòng này đã có số liệu trong các tháng, không xóa được. Hãy đặt tình trạng “Trống”.','bad');DB.rooms=DB.rooms.filter(r=>r.id!==id);save();closeModal(true);render();break}
    case 'moveout':moveOutModal(id);break;
    case 'leavecut':UI.leaveCut=el.dataset.v;render();break;
+   case 'licprint':licPrint();break;
+   case 'licshare':licShare();break;
+   case 'licpick':$('#'+el.dataset.v).click();break;
    case 'cutall':{const c=cutState();c.sel={};if(el.dataset.v==='1')cutPending().forEach(x=>c.sel[cutKey(x)]=true);render();break}
    case 'cutprint':cutPrint(el.dataset.v);break;
    case 'cutword':cutWord(el.dataset.v);break;
