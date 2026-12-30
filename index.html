@@ -850,7 +850,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.47 · Chuyển đi từng người</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.49 · Thêm người ở mục Phòng &amp; khách</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs','cut','license'].includes(UI.view);
@@ -1438,7 +1438,7 @@ function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.t
 function vPeople(){
   const d=pplData(),{f,so,list}=d,nDup=findDupGroups().length;
   return `${stuckBanner()}${ppBanner()}<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
-    <button class="btn primary" data-act="leavepick">Trả phòng</button><button class="btn" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
+    <button class="btn primary" data-act="personadd">${icon('plus',16)}Thêm người</button><button class="btn" data-act="leavepick">Trả phòng</button><button class="btn" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
   <div class="tools ppl-bar"><input type="search" id="pplQ" placeholder="Tìm phòng, tên, CCCD, SĐT, biển số xe" value="${esc(UI.peopleQ||'')}" aria-label="Tìm người ở" class="grow">
     <select data-change="peoplesort" aria-label="Sắp xếp" style="width:auto"><option value="room" ${so==='room'?'selected':''}>Xếp theo phòng</option><option value="expiry" ${so==='expiry'?'selected':''}>Hết hạn trước</option></select>
     <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú'],['minor','Dưới 18 tuổi ('+d.all.filter(x=>isMinor(x.p)).length+')'],['nophone','Chưa có SĐT ('+d.all.filter(x=>!phoneDigits(x.p.phone)).length+')']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
@@ -2023,6 +2023,113 @@ async function personLeaveSave(rid,i){
   if(upd)syncRoomPeople(r,headCount(r),latestKey());else if(headCount(r)!==r.occupants)r.occManual=true;
   save();closeModal(true);render();toast('Đã chuyển '+(p.name||p.idNo)+' sang Người chuyển đi');cutOffer(DB.history.length-1);
 }
+/* ---------- v5.48: thêm người, tự điền từ mã QR trên CCCD (đọc ngay trên máy, không gửi ảnh đi đâu) ---------- */
+let zxingP=null,cccdStream=null;
+function ensureZXing(){
+  return zxingP=zxingP||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/zxing_reader.js';
+    sc.onload=()=>{ZXingWASM.prepareZXingModule({overrides:{locateFile:(f,pre)=>f.endsWith('.wasm')?new URL('vendor/zxing_reader.wasm',location.href).href:pre+f}});ok()};
+    sc.onerror=()=>{zxingP=null;sc.remove();no(new Error('Không tải được bộ đọc mã QR (thiếu thư mục vendor hoặc mất mạng)'))};document.head.appendChild(sc)});
+}
+function parseCCCD(text){ // số CCCD|số CMND cũ|họ tên|ngày sinh ddmmyyyy|giới tính|nơi thường trú|ngày cấp ddmmyyyy[|…]
+  const a=String(text||'').split('|').map(x=>x.trim());
+  const day=v=>{const m=/^(\d{2})(\d{2})(\d{4})$/.exec(v||'');return m?`${m[3]}-${m[2]}-${m[1]}`:''};
+  if(a.length<6||!/^\d{12}$/.test(a[0])||!a[2])return null;
+  return {idNo:a[0],name:toTitle(a[2]),dob:day(a[3]),sex:/^nam$/i.test(a[4])?'Nam':/^n(ữ|u)$/i.test(a[4])?'Nữ':'',hk:a[5]||''};
+}
+async function cccdDecode(src){
+  const res=await ZXingWASM.readBarcodes(src,{formats:['QRCode'],tryHarder:true,tryRotate:true,tryInvert:true,maxNumberOfSymbols:4});
+  let other=false;
+  for(const x of res){const c=parseCCCD(x.bytes&&x.bytes.length?new TextDecoder().decode(x.bytes):x.text);if(c)return {c};other=true}
+  return {other};
+}
+async function cccdFromFile(file){
+  if(!file)return;const msg=t=>{const e=$('#apmsg');if(e)e.textContent=t};
+  cccdStop();msg('Đang đọc ảnh…');
+  try{
+    await ensureZXing();const img=await cutLoadImg(file),W=img.naturalWidth,H=img.naturalHeight;let other=false;
+    // thử cả ảnh, rồi phóng to từng vùng (mã QR trên thẻ khá nhỏ và dày)
+    const areas=[[0,0,1,1],[.5,0,.5,.55],[0,0,.55,.55],[.45,.45,.55,.55],[0,.45,.55,.55],[.2,.2,.6,.6]];
+    for(const [x,y,w,h] of areas)for(const size of [1600,2600,1000]){
+      const k=Math.min(3,size/Math.max(W*w,H*h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*w*k));c.height=Math.max(1,Math.round(H*h*k));
+      const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,W*x,H*y,W*w,H*h,0,0,c.width,c.height);
+      const r=await cccdDecode(g.getImageData(0,0,c.width,c.height));if(r.c)return cccdFill(r.c);other=other||r.other;
+    }
+    msg(other?'Mã QR đọc được không phải mã trên CCCD.':'Chưa đọc được mã QR. Chụp lại mặt có mã QR: gần hơn, rõ nét, không lóa, hoặc dùng “Quét bằng camera”.');
+  }catch(e){msg(e.message||'Không đọc được ảnh')}
+}
+function cccdStop(){if(cccdStream){cccdStream.getTracks().forEach(t=>t.stop());cccdStream=null}const v=$('#apvideo');if(v){v.srcObject=null;v.style.display='none'}}
+async function cccdScan(){
+  const msg=t=>{const e=$('#apmsg');if(e)e.textContent=t};
+  if(cccdStream){cccdStop();return msg('Đã tắt camera.')}
+  const v=$('#apvideo');if(!v)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Trình duyệt này không mở được camera, hãy chọn ảnh.');
+  msg('Đang mở camera…');
+  try{
+    await ensureZXing();
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    if(!v.isConnected||cccdStream){st.getTracks().forEach(t=>t.stop());return}
+    cccdStream=st;v.srcObject=st;v.style.display='block';await v.play();msg('Đưa mã QR trên CCCD vào giữa khung hình…');
+    const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+    const tick=async()=>{
+      if(cccdStream!==st)return;
+      if(!v.isConnected){st.getTracks().forEach(t=>t.stop());cccdStream=null;return} // đã đóng hộp thoại
+      if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;g.drawImage(v,0,0);
+        const r=await cccdDecode(g.getImageData(0,0,c.width,c.height));
+        if(r.c&&cccdStream===st&&v.isConnected){cccdStop();return cccdFill(r.c)}}
+      setTimeout(tick,200);
+    };
+    tick();
+  }catch(e){cccdStop();msg(e.name==='NotAllowedError'?'Bạn chưa cho phép dùng camera.':'Không mở được camera, hãy chọn ảnh.')}
+}
+function cccdFill(c){
+  if(!$('#apname'))return;
+  $('#apname').value=c.name;$('#apid').value=c.idNo;$('#apdob').value=c.dob;$('#apsex').value=c.sex;$('#aphk').value=c.hk;
+  $('#apmsg').textContent='Đã điền từ CCCD: '+c.name+'. Kiểm tra lại, chọn phòng rồi bấm Lưu.';apUpdate();
+}
+function apUpdate(){ // phần thay đổi theo phòng đang chọn
+  const r=roomById($('#aproom').value),first=r&&!roomPpl(r).length;
+  $('#apfirst').style.display=first?'':'none';
+  const k=latestKey(),m=k&&DB.months[k];
+  if(!r){$('#apcountrow').style.display='none';return}
+  const cur=(m&&!m.locked&&m.recs[r.id])?m.recs[r.id].people:r.occupants,n=headCount(r)+1;
+  $('#apcountrow').style.display=first?'none':'';
+  $('#apcount').checked=!r.occManual&&cur===headCount(r);
+  $('#apcounttxt').textContent=`Cập nhật số người tính tiền: ${cur} → ${n}`;
+}
+function addPersonModal(rid){
+  cccdStop();
+  const opt=r=>{const n=headCount(r);return `<option value="${esc(r.id)}" ${r.id===rid?'selected':''}>${esc(r.id)} · ${r.status!=='occupied'?'Trống':n?n+' người':'chưa có tên'}</option>`};
+  openModal('Thêm người',`<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="apscan">Quét bằng camera</button><button type="button" class="btn sm" data-act="appick" data-t="apcam">Chụp ảnh CCCD</button><button type="button" class="btn sm" data-act="appick" data-t="apfile">Chọn ảnh CCCD</button>
+    <input type="file" id="apcam" accept="image/*" capture="environment" hidden><input type="file" id="apfile" accept="image/*" hidden></div>
+    <p class="muted sm" id="apmsg" role="status" style="margin:6px 0">Dùng mặt thẻ có mã QR (CCCD gắn chip: mặt trước; thẻ Căn cước mẫu mới: mặt sau). Ảnh chỉ xử lý trên máy này.</p>
+    <video id="apvideo" playsinline muted style="display:none;width:100%;max-height:45vh;border-radius:8px;background:#000"></video>
+    <div class="fg"><label class="f full">Phòng<select id="aproom"><option value="">– Chọn phòng –</option>${DB.rooms.map(opt).join('')}</select></label>
+    <label class="f">Họ và tên<input id="apname" type="text"></label><label class="f">CMND/CCCD<input id="apid" type="text" inputmode="numeric"></label>
+    <label class="f">Ngày sinh<input id="apdob" type="date"></label><label class="f">Giới tính<select id="apsex"><option value=""></option><option>Nam</option><option>Nữ</option></select></label>
+    <label class="f full">Thường trú (HKTT)<input id="aphk" type="text"></label>
+    <label class="f">Số điện thoại<input id="apphone" type="text" inputmode="tel"></label><label class="f">Biển số xe<input id="applate" type="text" autocapitalize="characters"></label>
+    <label class="f">Tạm trú từ<input id="aptt1" type="date"></label><label class="f">Tạm trú đến (hạn)<input id="aptt2" type="date"></label></div>
+    <div class="fg" id="apfirst" style="display:none;margin-top:8px"><p class="muted sm full" style="margin:0">Phòng chưa có ai: người này là đại diện phòng.</p><label class="f">Ngày thuê<input id="apmove" type="date" value="${todayISO()}"></label><label class="f">Tiền cọc<input id="apdep" type="text" inputmode="numeric" class="numin" data-money="1" placeholder="0"></label></div>
+    <label class="row" id="apcountrow" style="gap:8px;flex-wrap:nowrap;margin:10px 0 0;display:none"><input id="apcount" type="checkbox" style="width:auto"><span id="apcounttxt"></span></label>`,
+    `<button class="btn" data-act="mclose">Đóng</button><button class="btn" data-act="apsave" data-more="1">Lưu và thêm tiếp</button><button class="btn primary" data-act="apsave">Lưu</button>`,{wide:true});
+  $('#aproom').onchange=apUpdate;$('#apcam').onchange=$('#apfile').onchange=e=>{const f=e.target.files[0];e.target.value='';cccdFromFile(f)};
+  apUpdate();
+}
+function addPersonSave(more){
+  const v=i=>$('#'+i).value.trim(),r=roomById(v('aproom')),name=v('apname'),idNo=v('apid');
+  if(!r)return toast('Hãy chọn phòng','bad');if(!name)return toast('Hãy nhập họ tên','bad');
+  if(idNo){for(const x of DB.rooms){if(roomPpl(x).some(p=>idKey(p.idNo)===idKey(idNo)))return toast('Số CCCD này đã có ở phòng '+x.id,'bad')}}
+  const first=!roomPpl(r).length;
+  if(r.status!=='occupied'&&!first)return toast('Phòng '+r.id+' đang “Trống” nhưng còn người cũ, hãy chuyển họ sang Người chuyển đi trước','bad');
+  const upd=$('#apcount').checked,p={name,idNo,dob:v('apdob'),sex:v('apsex'),hk:v('aphk'),phone:v('apphone'),plate:v('applate').toUpperCase(),tt1:v('aptt1'),tt2:v('aptt2')};
+  if(first){const old=r.tenant||{};
+    r.tenant=Object.assign({},p,{moveIn:v('apmove'),deposit:parseInt0($('#apdep').value)||old.deposit||0,note:old.note||''});
+    r.members=[];r.status='occupied';syncRecs(latestKey());syncRecs(UI.month);syncRoomPeople(r,1,latestKey());
+  }else{r.members=(r.members||[]).concat(p);
+    if(upd)syncRoomPeople(r,headCount(r),latestKey());else if(headCount(r)!==r.occupants)r.occManual=true}
+  save();cccdStop();closeModal(true);render();toast('Đã thêm '+name+' vào phòng '+r.id);
+  if(more)addPersonModal(r.id);
+}
 function stuckBanner(){
   const L=stuckRooms();if(!L.length)return '';
   return `<div class="banner">${icon('alert',20)}<div class="grow"><b>${L.length} phòng đã “Trống” nhưng người thuê chưa được chuyển sang Người chuyển đi</b></div>${L.map(r=>`<button class="btn sm primary" data-act="leavequick" data-room="${esc(r.id)}">Chuyển phòng ${esc(r.id)}</button>`).join('')}</div>`;
@@ -2056,9 +2163,9 @@ function vRooms(){
     <div class="num right"><span class="cell-l">Tiền cọc</span>${r.tenant.deposit?money(r.tenant.deposit):'–'}</div>
     <div class="sm"><span class="cell-l">Tiền phòng</span>${ruleText(r)}</div><div class="num right"><span class="cell-l">Người</span>${r.status==='occupied'?r.occupants+(headCount(r)>0&&headCount(r)!==r.occupants?` <span style="color:var(--warn);font-size:11px" title="Danh sách người ở có ${headCount(r)} người">(DS ${headCount(r)})</span>`:''):'–'}</div>
     <div><span class="chip ${r.status==='occupied'?'ok':''}">${r.status==='occupied'?'Đang thuê':'Trống'}</span></div>
-    <div class="row full" style="gap:5px;justify-content:flex-end">${r.status==='occupied'?`<button class="btn sm" data-act="memquick" data-room="${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}Người</button>`:''}<button class="btn sm" data-act="roomedit" data-room="${esc(r.id)}">${icon('edit',14)}Sửa</button>${r.status==='occupied'?`<button class="btn sm" data-act="moveout" data-room="${esc(r.id)}">Trả phòng</button>`:''}</div></div>`).join('');
+    <div class="row full" style="gap:5px;justify-content:flex-end"><button class="btn sm" data-act="memquick" data-room="${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}Người</button><button class="btn sm" data-act="roomedit" data-room="${esc(r.id)}">${icon('edit',14)}Sửa</button>${r.status==='occupied'?`<button class="btn sm" data-act="moveout" data-room="${esc(r.id)}">Trả phòng</button>`:''}</div></div>`).join('');
   const hist=DB.history.slice().reverse().map(h=>`<tr><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l">${esc(h.name)}${h.partial?' <span class="muted sm">(chuyển riêng 1 người)</span>':''}${(h.members||[]).length?` <span class="muted sm">+ ${h.members.length} người ở cùng</span>`:''}</td><td>${fmtDate(h.moveIn)||'–'}</td><td>${fmtDate(h.moveOut)}</td><td class="num">${money(h.deposit)}</td><td class="num">${money(h.refund)}${h.settle&&h.settle.collect>0?`<div class="sm" style="color:var(--bad)">khách trả ${money(h.settle.collect)}</div>`:''}</td><td class="l">${esc(h.note||'')}${h.settle?`<div class="muted sm">Quyết toán ${esc(monthLabel(h.settle.month).toLowerCase())}: ${money(h.settle.total)}đ${h.settle.prorate?' ('+h.settle.days+'/'+h.settle.dim+' ngày)':''}</div>`:''}</td></tr>`).join('');
-  return `${stuckBanner()}<div class="tools"><span class="muted grow">${occ} phòng đang thuê · ${DB.rooms.length-occ} trống · tổng tiền cọc ${money(DB.rooms.reduce((a,r)=>a+(r.status==='occupied'?r.tenant.deposit||0:0),0))}đ</span><button class="btn primary" data-act="roomedit" data-room="">${icon('plus',16)}Thêm phòng</button></div>
+  return `${stuckBanner()}<div class="tools"><span class="muted grow">${occ} phòng đang thuê · ${DB.rooms.length-occ} trống · tổng tiền cọc ${money(DB.rooms.reduce((a,r)=>a+(r.status==='occupied'?r.tenant.deposit||0:0),0))}đ</span><button class="btn primary" data-act="personadd">${icon('plus',16)}Thêm người (CCCD)</button><button class="btn" data-act="roomedit" data-room="">${icon('plus',16)}Thêm phòng</button></div>
   <div class="lst"><div class="lrow head room-g"><div>Phòng</div><div>Khách thuê</div><div>Ngày thuê</div><div class="right">Tiền cọc</div><div>Tiền phòng</div><div class="right">Người</div><div>Tình trạng</div><div></div></div>${rows}</div>
   ${DB.history.length?`<div class="card"><h2>Lịch sử trả phòng</h2><div class="tw"><table><thead><tr><th class="l">Phòng</th><th class="l">Khách</th><th>Ngày thuê</th><th>Ngày trả</th><th>Tiền cọc</th><th>Hoàn cọc</th><th class="l">Ghi chú</th></tr></thead><tbody>${hist}</tbody></table></div></div>`:''}`;
 }
@@ -2867,7 +2974,7 @@ function showConflict(rem,why){
 async function syncDiag(){
   const o=$('#diagout');if(!o)return;o.textContent='Đang kiểm tra…';
   const L=[],add=(k,v)=>L.push(k+': '+v),fmt=t=>t?new Date(t).toLocaleString('vi-VN'):'-',sh=x=>(x||'').slice(0,6)||'-';
-  add('Phiên bản','v5.47');add('Địa chỉ app',location.origin+location.pathname);
+  add('Phiên bản','v5.49');add('Địa chỉ app',location.origin+location.pathname);
   add('Nơi lưu',CFG.driver||'(chưa kết nối)');add('Trạng thái',Sync.state+(Sync.msg?' – '+Sync.msg:''));
   add('Máy này: rev',DB.rev+' · rev đã đồng bộ '+CFG.syncRev);add('Máy này: pid',sh(DB.pid)+' · pid đã đồng bộ '+sh(CFG.syncPid));
   add('Máy này: sửa lần cuối',fmt(DB.updatedAt)+' · '+Object.keys(DB.months).length+' tháng · '+peopleCount(DB)+' người ở');
@@ -3622,7 +3729,11 @@ document.addEventListener('click',async e=>{
       if(CFG.driver&&Sync.driver)Sync.driver.backup(JSON.stringify(DB),`TienTro_backup_${k}_chot.json`,true).catch(()=>{});break}
    case 'unlock':m.locked=false;save();render();toast('Đã mở khóa tháng');break;
    case 'memadd':{const box=$('#memRows');if(box){box.insertAdjacentHTML('beforeend',memRowHTML({}));const l=box.lastElementChild;l.scrollIntoView({block:'nearest'});$('.m-name',l).focus()}break}
-   case 'memquick':{roomModal(id);const box=$('#memRows');if(box){box.insertAdjacentHTML('beforeend',memRowHTML({}));const l=box.lastElementChild;l.scrollIntoView({block:'nearest'});$('.m-name',l).focus()}break}
+   case 'memquick':addPersonModal(id);break;
+   case 'personadd':addPersonModal('');break;
+   case 'apscan':cccdScan();break;
+   case 'appick':cccdStop();$('#'+el.dataset.t).click();break;
+   case 'apsave':addPersonSave(!!el.dataset.more);break;
    case 'memdel':{const row=el.closest('.memrow');if(row)row.remove();break}
    case 'leavexlsx':leaveXLSX();break;
    case 'syncwarnoff':UI.syncWarnOff=true;renderSyncChips();break;
