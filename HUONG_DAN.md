@@ -1,3 +1,6 @@
+## 22. v5.52.1: Bảng Người ở vừa chiều ngang
+- Bảng **Người ở & tạm trú** tự xuống dòng để thấy đủ các cột và nút. Màn hình hẹp thì có thanh kéo ngang ngay cuối khung bảng.
+
 ## 21. v5.52: Đính kèm giấy xác nhận tạm trú
 - Trang **Người ở & tạm trú**: bấm **+ Giấy** ở dòng của từng người (đã có tệp thì nút ghi **Giấy (n)**), rồi **Chụp ảnh giấy** hoặc **Chọn bản scan / ảnh / PDF** (mỗi tệp tối đa 15 MB, ảnh được tự thu nhỏ).
 - Một giấy ghi chung nhiều người: tích tên họ **trước** khi chọn tệp.
