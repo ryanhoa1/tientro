@@ -487,7 +487,7 @@ const CCCD_FILL={};
 function fillCCCD(d){let n=0;(d.rooms||[]).forEach(r=>{const f=CCCD_FILL[r.id];if(f&&r.tenant&&!r.tenant.idNo&&r.status==='occupied'&&String(r.tenant.name||'').trim()===f[0]){r.tenant.idNo=f[1];n++}});return n}
 const BRAND={name:'Nhà trọ Bùi Văn Hòa',addr:'22C/20 KP. Bình Chuẩn 2, P. An Phú, TP.HCM',logo:'data:image/png;base64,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'};
 function normalizeDB(d){
-  d.settings={...DEFAULT_SETTINGS,...(d.settings||{})};if(d.settings.workAgeV!==2){if(!(+d.settings.workMin>0)||+d.settings.workMin===15)d.settings.workMin=18;d.settings.workAgeV=2}if(!d.settings.propertyName||d.settings.propertyName==='Nhà trọ')d.settings.propertyName=BRAND.name;if(!d.settings.address)d.settings.address=BRAND.addr;d.rooms=d.rooms||[];d.rooms.forEach(r=>{if(!Array.isArray(r.members))r.members=[]});d.months=d.months||{};d.history=d.history||[];d.docMeta=d.docMeta||{};d.rev=d.rev||1;d.deviceId=d.deviceId||uid();
+  d.settings={...DEFAULT_SETTINGS,...(d.settings||{})};if(d.settings.workAgeV!==2){if(!(+d.settings.workMin>0)||+d.settings.workMin===15)d.settings.workMin=18;d.settings.workAgeV=2}if(!d.settings.propertyName||d.settings.propertyName==='Nhà trọ')d.settings.propertyName=BRAND.name;if(!d.settings.address)d.settings.address=BRAND.addr;d.rooms=d.rooms||[];d.rooms.forEach(r=>{if(!Array.isArray(r.members))r.members=[]});d.months=d.months||{};d.history=d.history||[];d.docMeta=d.docMeta||{};d.ttFiles=d.ttFiles||[];d.rev=d.rev||1;d.deviceId=d.deviceId||uid();
   Object.values(d.months).forEach(m=>{m.recs=m.recs||{};m.payments=m.payments||{};m.deductions=m.deductions||[];m.maint=m.maint||[];m.expenses=m.expenses||[];m.reminded=m.reminded||{};m.sent=m.sent||{};m.recon=m.recon||{bank:null,cash:null};m.mainMeters=m.mainMeters||[];m.pump=m.pump||{old:0,new:null};
     m.prices=m.prices||{elec:d.settings.elecPrice,water:d.settings.waterPrice,pump:d.settings.pumpPrice,freePeople:d.settings.freePeople,extraPerson:d.settings.extraPerson}});
   return d;
@@ -850,7 +850,7 @@ function renderChrome(){
   const cur=NAV.find(n=>n.id===UI.view);
   $('#side').innerHTML=`<div class="brand"><div class="logo" style="background:none"><svg viewBox="0 0 240 240" width="34" height="34" aria-hidden="true"><rect width="240" height="240" rx="52" fill="#0a6c5a"/><path d="M32 112L120 36l88 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 100v96h124v-96" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="140" width="36" height="56" rx="6" fill="#f2b84b"/></svg></div><div><b>${esc(DB.settings.propertyName||'Nhà trọ')}</b><span>Quản lý tiền trọ</span>${DB.settings.address?`<span style="display:block;font-size:10.5px;line-height:1.3;margin-top:2px">${esc(DB.settings.address)}</span>`:''}</div></div>`+
     NAV.map(n=>`<button class="nav" data-act="nav" data-v="${n.id}" ${n.id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`).join('')+
-    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.51 · Đọc chữ trên ảnh CCCD</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
+    `<div class="side-foot"><div class="syncslot">${syncChip()}</div><p>Mọi thay đổi tự lưu. Dữ liệu nằm trong tệp JSON của riêng bạn.</p><p style="opacity:.7">Phiên bản v5.52 · Đọc chữ trên ảnh CCCD</p><button class="btn sm" data-act="logout" style="margin-top:8px">Đăng xuất</button></div>`;
   $('#tabbar').innerHTML=TAB_IDS.map(id=>{const n=NAV.find(x=>x.id===id);return `<button data-act="nav" data-v="${id}" ${id===UI.view?'aria-current="page"':''}>${icon(n.icon)}${n.label}</button>`}).join('')+
     `<button data-act="menu">${icon('menu')}Thêm</button>`;
   const ks=monthKeys(),k=UI.month,i=ks.indexOf(k),m=DB.months[k],showM=!['settings','leave','tax','docs','cut','license'].includes(UI.view);
@@ -1416,7 +1416,7 @@ function pplData(){
   const f=UI.peopleFilter||'all',q=normTxt(UI.peopleQ||''),so=UI.peopleSort||'room';
   const all=[];DB.rooms.filter(r=>r.status==='occupied').forEach(r=>peopleOf(r).forEach(p=>all.push({r,p,tt:resTT(p),tv:resTV(p)})));
   const bad=x=>(x.tt.lv==='bad'||x.tt.lv==='warn')||(x.tv&&(x.tv.lv==='bad'||x.tv.lv==='warn'));
-  let list=all.filter(x=>(f==='alert'?bad(x):f==='none'?x.tt.lv==='none':f==='stu18'?(isStu(x.p)&&isMinor(x.p)):f==='minor'?isMinor(x.p):f==='nophone'?!phoneDigits(x.p.phone):true)&&(!q||normTxt([x.r.id,x.p.name,x.p.idNo,x.p.phone,x.p.plate,x.p.school].join(' ')).includes(q)));
+  let list=all.filter(x=>(f==='alert'?bad(x):f==='none'?x.tt.lv==='none':f==='nofile'?!ttfOf(x.p,x.r.id).length:f==='stu18'?(isStu(x.p)&&isMinor(x.p)):f==='minor'?isMinor(x.p):f==='nophone'?!phoneDigits(x.p.phone):true)&&(!q||normTxt([x.r.id,x.p.name,x.p.idNo,x.p.phone,x.p.plate,x.p.school].join(' ')).includes(q)));
   if(so==='expiry'){const k=x=>x.tt.d==null?1e9:x.tt.d;list=list.slice().sort((a,b)=>k(a)-k(b))}
   return {f,so,all,list,bad};
 }
@@ -1425,10 +1425,10 @@ function pplRowsHTML(list){
     <td class="l" style="white-space:nowrap">${phoneEditCell(r,p)}</td><td class="num">${esc(p.idNo)||'–'}</td><td class="mono">${esc(p.plate)||'–'}</td><td>${p.rep?fmtDate(r.tenant.moveIn)||'–':'<span class="muted">–</span>'}</td><td class="num">${p.rep&&r.tenant.deposit?money(r.tenant.deposit):'<span class="muted">–</span>'}</td>
     <td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l">${lvChip(tt)}</td>
     <td>${p.tv1||p.tv2?`${fmtDate(p.tv1)||'…'} → ${fmtDate(p.tv2)||'…'}`:'–'}</td><td class="l">${lvChip(tv)}</td>
-    <td style="white-space:nowrap"><button class="btn sm ghost" data-act="memquick" data-room="${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}</button><button class="btn sm ghost" data-act="roomedit" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button>${(p.name||p.idNo)?`<button class="btn sm" data-act="pleave" data-room="${esc(r.id)}" data-i="${p.i}" title="Chuyển riêng người này sang Người chuyển đi">${icon('door',14)}Chuyển đi</button>`:''}</td></tr>`).join('')||'<tr><td class="l muted" colspan="12">Không có ai phù hợp.</td></tr>';
+    <td style="white-space:nowrap">${ttfBtn(p,r.id)}<button class="btn sm ghost" data-act="memquick" data-room="${esc(r.id)}" aria-label="Thêm người vào phòng ${esc(r.id)}" title="Thêm người vào phòng ${esc(r.id)}">${icon('plus',14)}</button><button class="btn sm ghost" data-act="roomedit" data-room="${esc(r.id)}" aria-label="Sửa phòng ${esc(r.id)}">${icon('edit',14)}</button>${(p.name||p.idNo)?`<button class="btn sm" data-act="pleave" data-room="${esc(r.id)}" data-i="${p.i}" title="Chuyển riêng người này sang Người chuyển đi">${icon('door',14)}Chuyển đi</button>`:''}</td></tr>`).join('')||'<tr><td class="l muted" colspan="12">Không có ai phù hợp.</td></tr>';
 }
 function pplMobHTML(list,byRoom){
-  const row=({r,p,tt,tv},showId)=>`<div class="pm-row${isStu(p)?' stu':''}" data-act="roomedit" data-room="${esc(r.id)}" role="button" tabindex="0" aria-label="Sửa phòng ${esc(r.id)}">${showId?`<b class="pm-rid mono">${esc(r.id)}</b>`:''}<div class="pm-name">${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}${p.rep?'<span class="pm-rep">Đại diện</span>':''}${(isStu(p)||isMinor(p))?`<span class="pm-stu" style="${isStu(p)?'':'color:var(--warn)'}">${esc((isStu(p)?'Học sinh'+(p.school?' · '+p.school:''):'Dưới 18 tuổi')+(ageOf(p.dob)!=null&&isStu(p)?' · '+ageOf(p.dob)+' tuổi':ageOf(p.dob)!=null?' · '+ageOf(p.dob)+' tuổi':''))}</span>`:''}${p.tt2?`<span class="pm-sub">Hạn tạm trú ${esc(fmtDate(p.tt2))}</span>`:''}${p.plate?`<span class="pm-sub">Biển số ${esc(p.plate)}</span>`:''}<span class="pm-sub" data-act="phone1" data-room="${esc(r.id)}" data-i="${p.i}" role="button" tabindex="0" style="color:var(--acc,#2563eb);font-weight:600">${p.phone?'ĐT '+esc(p.phone)+' ✎':'<i>Chưa có SĐT · bấm để thêm</i>'}</span>${(p.name||p.idNo)?`<span class="pm-sub" data-act="pleave" data-room="${esc(r.id)}" data-i="${p.i}" role="button" tabindex="0" style="color:var(--warn);font-weight:600">Chuyển đi ›</span>`:''}</div><div class="pm-st">${lvChip(tt)}${tv?lvChip(tv):''}</div></div>`;
+  const row=({r,p,tt,tv},showId)=>`<div class="pm-row${isStu(p)?' stu':''}" data-act="roomedit" data-room="${esc(r.id)}" role="button" tabindex="0" aria-label="Sửa phòng ${esc(r.id)}">${showId?`<b class="pm-rid mono">${esc(r.id)}</b>`:''}<div class="pm-name">${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}${p.rep?'<span class="pm-rep">Đại diện</span>':''}${(isStu(p)||isMinor(p))?`<span class="pm-stu" style="${isStu(p)?'':'color:var(--warn)'}">${esc((isStu(p)?'Học sinh'+(p.school?' · '+p.school:''):'Dưới 18 tuổi')+(ageOf(p.dob)!=null&&isStu(p)?' · '+ageOf(p.dob)+' tuổi':ageOf(p.dob)!=null?' · '+ageOf(p.dob)+' tuổi':''))}</span>`:''}${p.tt2?`<span class="pm-sub">Hạn tạm trú ${esc(fmtDate(p.tt2))}</span>`:''}${p.plate?`<span class="pm-sub">Biển số ${esc(p.plate)}</span>`:''}${(p.name||p.idNo)?`<span class="pm-sub">${ttfBtn(p,r.id)}</span>`:''}<span class="pm-sub" data-act="phone1" data-room="${esc(r.id)}" data-i="${p.i}" role="button" tabindex="0" style="color:var(--acc,#2563eb);font-weight:600">${p.phone?'ĐT '+esc(p.phone)+' ✎':'<i>Chưa có SĐT · bấm để thêm</i>'}</span>${(p.name||p.idNo)?`<span class="pm-sub" data-act="pleave" data-room="${esc(r.id)}" data-i="${p.i}" role="button" tabindex="0" style="color:var(--warn);font-weight:600">Chuyển đi ›</span>`:''}</div><div class="pm-st">${lvChip(tt)}${tv?lvChip(tv):''}</div></div>`;
   if(!list.length)return '<p class="muted sm">Không có ai phù hợp.</p>';
   if(!byRoom)return `<div class="pm-room pm-flat"><div class="pm-list">${list.map(x=>row(x,true)).join('')}</div></div>`;
   const grp=[];list.forEach(x=>{const g=grp[grp.length-1];if(g&&g.r.id===x.r.id)g.items.push(x);else grp.push({r:x.r,items:[x]})});
@@ -1438,10 +1438,10 @@ function pplSummary(d){const n=d.all.filter(d.bad).length,nn=d.all.filter(x=>x.t
 function vPeople(){
   const d=pplData(),{f,so,list}=d,nDup=findDupGroups().length;
   return `${stuckBanner()}${ppBanner()}<div class="tools"><span class="muted grow" id="pplSum">${pplSummary(d)}</span>
-    <button class="btn primary" data-act="personadd">${icon('plus',16)}Thêm người</button><button class="btn" data-act="leavepick">Trả phòng</button><button class="btn" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
+    <button class="btn primary" data-act="personadd">${icon('plus',16)}Thêm người</button><button class="btn" data-act="ttfall">${icon('file',16)}Giấy tạm trú (${ttfAll().length})</button><button class="btn" data-act="leavepick">Trả phòng</button><button class="btn" data-act="phonemgr" data-scope="cur" title="Nhập số điện thoại cho từng người đang ở">${icon('edit',16)}Nhập SĐT</button><button class="btn" data-act="greet" data-src="cur" title="Soạn thư chúc mừng lễ, Tết theo số điện thoại">Thư chúc mừng</button><button class="btn" data-act="peopleimport">${icon('down',16)}Nhập từ Excel</button><button class="btn${nDup?' primary':' ghost'}" data-act="peopledup" title="Tìm và gộp người bị nhập trùng trong cùng phòng">Gộp người trùng${nDup?` (${nDup})`:''}</button><button class="btn ghost" data-act="peopletpl" title="Tải file Excel mẫu đúng định dạng">File mẫu</button><button class="btn primary" data-act="policerep" title="Xuất danh sách để gửi công an (Excel hoặc in PDF)">${icon('down',16)}Báo cáo công an</button><button class="btn" data-act="plateimport" title="Nhập danh sách biển số xe theo phòng từ Excel">${icon('down',16)}Nhập biển số xe</button><input type="file" id="filePeople" accept=".xlsx,.xls" hidden><input type="file" id="filePlates" accept=".xlsx,.xls" hidden></div>
   <div class="tools ppl-bar"><input type="search" id="pplQ" placeholder="Tìm phòng, tên, CCCD, SĐT, biển số xe" value="${esc(UI.peopleQ||'')}" aria-label="Tìm người ở" class="grow">
     <select data-change="peoplesort" aria-label="Sắp xếp" style="width:auto"><option value="room" ${so==='room'?'selected':''}>Xếp theo phòng</option><option value="expiry" ${so==='expiry'?'selected':''}>Hết hạn trước</option></select>
-    <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú'],['minor','Dưới 18 tuổi ('+d.all.filter(x=>isMinor(x.p)).length+')'],['nophone','Chưa có SĐT ('+d.all.filter(x=>!phoneDigits(x.p.phone)).length+')']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
+    <div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['alert','Cần chú ý'],['none','Chưa có hạn tạm trú'],['nofile','Chưa có giấy TT ('+d.all.filter(x=>!ttfOf(x.p,x.r.id).length).length+')'],['minor','Dưới 18 tuổi ('+d.all.filter(x=>isMinor(x.p)).length+')'],['nophone','Chưa có SĐT ('+d.all.filter(x=>!phoneDigits(x.p.phone)).length+')']].map(([v,l])=>`<button data-act="rfilter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div></div>
   <div class="ppl-m" id="pplMob">${pplMobHTML(list,so==='room')}</div>
   <div class="tw fit ppl"><table><thead><tr><th class="l">Phòng</th><th class="l">Họ và tên</th><th class="l">Điện thoại</th><th>CMND/CCCD</th><th>Biển số xe</th><th>Ngày thuê</th><th>Tiền cọc</th><th>Tạm trú (từ → đến)</th><th class="l">Tình trạng</th><th>Tạm vắng (từ → đến)</th><th class="l">Tình trạng</th><th></th></tr></thead>
   <tbody id="pplRows">${pplRowsHTML(list)}</tbody></table></div>
@@ -1961,7 +1961,7 @@ function leaveFiltered(){
   return all.filter(({h,p})=>(cut==='all'||(cut==='done')===!!p.ttCut)&&(mo==='all'||(h.moveOut||'').slice(0,7)===mo)&&(!q||normTxt([h.roomId,p.name,p.idNo,p.phone].join(' ')).includes(q)));
 }
 function leaveRowsHTML(list){
-  return list.map(({h,p,hi,pi})=>`<tr><td>${fmtDate(h.moveOut)||'–'}</td><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''}${(p.dob||p.sex)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex].filter(Boolean).join(' · '))}</div>`:''}</td>
+  return list.map(({h,p,hi,pi})=>`<tr><td>${fmtDate(h.moveOut)||'–'}</td><td class="l"><b class="mono">${esc(h.roomId)}</b></td><td class="l"><b>${esc(p.name)||'<span class="muted">(chưa nhập tên)</span>'}</b> ${p.rep?chip('acc','Đại diện'):''} ${ttfOf(p,h.roomId).length?ttfBtn(p,h.roomId):''}${(p.dob||p.sex)?`<div class="muted sm">${esc([p.dob?'sinh '+fmtDate(p.dob):'',p.sex].filter(Boolean).join(' · '))}</div>`:''}</td>
     <td class="num">${esc(p.idNo)||'–'}</td><td>${p.rep?(fmtDate(h.moveIn)||'–'):'<span class="muted">–</span>'}</td><td>${p.tt1||p.tt2?`${fmtDate(p.tt1)||'…'} → ${fmtDate(p.tt2)||'…'}`:'–'}</td><td class="l" style="white-space:nowrap">${phoneCell(p.phone)}</td><td class="l">${ttCutCell(p,hi,pi)}</td><td class="l">${(p.rep||h.partial)?esc(h.note||''):''}</td></tr>`).join('')||`<tr><td class="l muted" colspan="9">${(DB.history||[]).length?'Không có ai khớp bộ lọc.':'Chưa có ai chuyển đi.'}</td></tr>`;
 }
 /* v5.42: theo dõi đã cắt tạm trú cho người chuyển đi; p.ttCut = ngày cắt */
@@ -2122,6 +2122,163 @@ function apUpdate(){ // phần thay đổi theo phòng đang chọn
   $('#apcount').checked=!r.occManual&&cur===headCount(r);
   $('#apcounttxt').textContent=`Cập nhật số người tính tiền: ${cur} → ${n}`;
 }
+/* ---------- v5.52: đính kèm bản chụp / scan giấy xác nhận tạm trú ----------
+   Tệp: lưu trong IndexedDB của máy (khóa att:<id>) và tải lên Drive, thư mục con "Giấy tạm trú".
+   Thông tin tệp: DB.ttFiles = [{id,name,mime,size,at,driveId,owners:[{name,idNo,room}]}] (đồng bộ cùng dữ liệu).
+   Người được nhận ra theo CCCD, chưa có CCCD thì theo họ tên + phòng, nên đổi phòng/chuyển đi không mất giấy. */
+const TTF_MAX=15*1048576,TTF_DIR='Giấy tạm trú';
+let ttfCtx=null,ttfBusy=false,ttfDir=null,ttfUrl=null;
+const ttfAll=()=>DB.ttFiles||(DB.ttFiles=[]);
+const ttfOwner=(p,room)=>({name:p.name||'',idNo:p.idNo||'',room});
+function ttfSame(o,p,room){
+  const a=idKey(o.idNo),b=idKey(p.idNo);if(a&&b)return a===b;
+  const n=normTxt(o.name);return !!n&&n===normTxt(p.name)&&o.room===room;
+}
+const ttfOf=(p,room)=>ttfAll().filter(f=>f.owners.some(o=>ttfSame(o,p,room)));
+function ttfPeople(){ // mọi người đang ở và đã chuyển đi
+  const out=[];
+  DB.rooms.forEach(r=>roomPpl(r).forEach(p=>out.push({p,room:r.id,old:false})));
+  leaveAll().forEach(({h,p})=>out.push({p,room:h.roomId,old:true}));
+  return out;
+}
+const ttfBtn=(p,room,cls)=>{if(!p.name&&!p.idNo)return '';const n=ttfOf(p,room).length;
+  return `<button type="button" class="btn sm ${n?'':'ghost'} ${cls||''}" data-act="ttfiles" data-room="${esc(room)}" data-name="${esc(p.name||'')}" data-idno="${esc(p.idNo||'')}" title="Giấy xác nhận tạm trú của ${esc(p.name||p.idNo)}">${icon('file',14)}${n?'Giấy ('+n+')':'+ Giấy'}</button>`};
+const ttfSize=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';
+const ttfState=f=>f.driveId?chip('ok','Đã lên Drive'):chip('warn','Chỉ có trên máy đã đính kèm');
+
+async function ttfPrepare(file){
+  const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+  if(pdf)return {blob:file,mime:'application/pdf',ext:'pdf'};
+  if(!/^image\//.test(file.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name))throw new Error('chỉ nhận ảnh hoặc PDF');
+  try{ // thu nhỏ ảnh chụp cho nhẹ, vẫn đọc rõ chữ
+    const im=await cutLoadImg(file),k=Math.min(1,2200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    const b=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error()),'image/jpeg',.85));
+    return {blob:b,mime:'image/jpeg',ext:'jpg'};
+  }catch(e){throw new Error('trình duyệt không mở được ảnh này, hãy dùng JPG, PNG hoặc PDF')}
+}
+async function ttfFolder(){
+  if(ttfDir)return ttfDir;
+  const root=await GD.folder();
+  const q=encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${TTF_DIR}' and '${root}' in parents and trashed=false`);
+  const j=await (await GD.api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&fields=files(id)`)).json();
+  if(j.files&&j.files[0])return ttfDir=j.files[0].id;
+  return ttfDir=(await (await GD.api('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:TTF_DIR,parents:[root],mimeType:'application/vnd.google-apps.folder'})})).json()).id;
+}
+async function ttfUpload(f,blob){
+  const meta={name:f.name,parents:[await ttfFolder()],mimeType:f.mime};
+  const r=await GD.api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':f.mime},body:JSON.stringify(meta)});
+  const url=r.headers.get('Location');if(!url)throw new Error('Google Drive không trả địa chỉ tải lên');
+  return (await (await GD.api(url,{method:'PUT',headers:{'Content-Type':f.mime},body:blob})).json()).id;
+}
+/* tải các tệp còn nằm trên máy lên Drive. interactive=true khi người dùng bấm nút (được phép mở cửa sổ Google) */
+async function ttfSync(interactive){
+  if(ttfBusy)return;ttfBusy=true;let sent=0;
+  try{
+    if(!GD.valid()){GD.loadTok();if(!GD.valid()){if(interactive)await GD.connect();else await GD.ensure()}}
+    for(const f of ttfAll().filter(x=>!x.driveId)){
+      const blob=await idb.get('att:'+f.id);if(!blob)continue; // tệp đính kèm ở máy khác, máy đó sẽ tải lên
+      const id=await ttfUpload(f,blob),cur=ttfAll().find(x=>x.id===f.id);
+      if(cur){cur.driveId=id;sent++;save()}else DB.ttTrash=(DB.ttTrash||[]).concat(id);
+    }
+    for(const id of (DB.ttTrash||[]).slice()){ // chuyển vào Thùng rác của Drive (khôi phục được trong 30 ngày)
+      await GD.api('https://www.googleapis.com/drive/v3/files/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true}),ok404:true});
+      DB.ttTrash=DB.ttTrash.filter(x=>x!==id);save();
+    }
+    if(sent)toast(`Đã tải ${sent} tệp giấy tạm trú lên Google Drive`);
+    else if(interactive&&ttfAll().some(x=>!x.driveId))toast('Các tệp còn lại nằm trên máy khác, hãy mở app trên máy đó rồi bấm tải lên','bad');
+  }catch(e){if(interactive)toast('Chưa tải lên được Drive: '+(e.message||e),'bad')}
+  finally{ttfBusy=false;ttfRefresh()}
+}
+async function ttfAdd(files){
+  const c=ttfCtx;if(!c||!files.length)return;
+  const owners=[ttfOwner(c.p,c.room),...$$('#ttfAlso input:checked').map(x=>c.mates[+x.value])];
+  const done=[];
+  for(const file of files){
+    try{
+      const x=await ttfPrepare(file);if(x.blob.size>TTF_MAX)throw new Error('tệp lớn hơn 15 MB');
+      const id=uid(),n=ttfAll().length+1;
+      const name=`TamTru_P${noAccent(c.room).replace(/[^A-Za-z0-9]+/g,'')}_${noAccent(c.p.name||c.p.idNo).replace(/[^A-Za-z0-9]+/g,'_')}_${todayISO()}_${n}.${x.ext}`;
+      await idb.set('att:'+id,x.blob);
+      ttfAll().push({id,name,mime:x.mime,size:x.blob.size,at:todayISO(),driveId:'',owners:owners.map(o=>({...o}))});done.push(name);
+    }catch(e){toast(`${file.name}: ${e.message||'không lưu được tệp trên máy'}`,'bad')}
+  }
+  if(!done.length)return;
+  save();render();ttfRefresh();toast(`Đã đính kèm ${done.length} tệp cho ${owners.length} người`);
+  await ttfSync(false);
+}
+async function ttfBlob(f){
+  let b=await idb.get('att:'+f.id);if(b)return b;
+  if(!f.driveId)throw new Error('Tệp này chưa được tải lên Drive từ máy đã đính kèm');
+  if(!GD.valid()){GD.loadTok();if(!GD.valid())await GD.connect()}
+  b=await (await GD.api(`https://www.googleapis.com/drive/v3/files/${f.driveId}?alt=media`)).blob();
+  b=new Blob([b],{type:f.mime});try{await idb.set('att:'+f.id,b)}catch(e){}return b;
+}
+async function ttfView(fid){
+  const f=ttfAll().find(x=>x.id===fid),box=$('#ttfPrev');if(!f||!box)return;
+  box.innerHTML='<p class="muted sm">Đang mở tệp…</p>';
+  try{
+    const b=await ttfBlob(f);if(!box.isConnected)return;
+    if(ttfUrl)URL.revokeObjectURL(ttfUrl);ttfUrl=URL.createObjectURL(b);
+    box.innerHTML=`<div class="row" style="gap:8px;margin:10px 0 6px"><b class="grow sm" style="overflow-wrap:anywhere">${esc(f.name)}</b><a class="btn sm" href="${ttfUrl}" target="_blank" rel="noopener">Mở toàn màn hình</a><a class="btn sm" href="${ttfUrl}" download="${esc(f.name)}">${icon('down',14)}Tải về</a></div>`
+      +(f.mime==='application/pdf'?`<iframe src="${ttfUrl}" title="${esc(f.name)}" style="width:100%;height:55vh;border:1px solid var(--line);border-radius:10px"></iframe>`:`<img src="${ttfUrl}" alt="${esc(f.name)}" style="display:block;max-width:100%;border:1px solid var(--line);border-radius:10px">`);
+    box.scrollIntoView({block:'nearest'});
+  }catch(e){if(box.isConnected)box.innerHTML=`<p class="sm" style="color:var(--bad)">${esc(e.message||'Không mở được tệp')}</p>`}
+}
+function ttfRemove(fid){
+  const f=ttfAll().find(x=>x.id===fid),c=ttfCtx;if(!f)return;
+  const others=c?f.owners.filter(o=>!ttfSame(o,c.p,c.room)):[];
+  const back=()=>{ttfCtx=c;if(c)ttfModal(c.p,c.room);else ttfListModal()};
+  confirmBox(others.length?'Gỡ giấy khỏi người này':'Xóa tệp đính kèm',others.length?`Gỡ “${esc(f.name)}” khỏi ${esc(c.p.name||c.p.idNo)}? Tệp vẫn giữ cho ${esc(others.map(o=>o.name||o.idNo).join(', '))}.`:`Xóa “${esc(f.name)}”? Bản trên Drive được chuyển vào Thùng rác.`,others.length?'Gỡ':'Xóa',async()=>{
+    if(others.length)f.owners=others;
+    else{DB.ttFiles=ttfAll().filter(x=>x.id!==fid);if(f.driveId)DB.ttTrash=(DB.ttTrash||[]).concat(f.driveId);try{await idb.del('att:'+fid)}catch(e){}}
+    save();render();back();ttfSync(false);
+  });
+}
+function ttfItems(list){
+  return list.map(f=>`<li><span class="grow" style="overflow-wrap:anywhere"><b>${esc(f.name)}</b><br><span class="muted sm">${fmtDate(f.at)} · ${ttfSize(f.size)}${f.owners.length>1?' · dùng chung: '+esc(f.owners.map(o=>o.name||o.idNo).join(', ')):''}</span> ${ttfState(f)}</span><button type="button" class="btn sm" data-act="ttfview" data-fid="${f.id}">Xem</button><button type="button" class="btn sm ghost" data-act="ttfdel" data-fid="${f.id}" aria-label="Xóa ${esc(f.name)}">${icon('trash',14)}</button></li>`).join('');
+}
+const ttfPendingBtn=()=>{const n=ttfAll().filter(f=>!f.driveId).length+(DB.ttTrash||[]).length;return n?`<button type="button" class="btn sm primary" data-act="ttfsync">${icon('cloud',14)}Đăng nhập Google &amp; đồng bộ lên Drive (${n})</button>`:''};
+function ttfRefresh(){
+  const el=$('#ttfList');if(!el)return;
+  if(el.dataset.all)el.innerHTML=ttfAllHTML();
+  else if(ttfCtx)el.innerHTML=ttfItems(ttfOf(ttfCtx.p,ttfCtx.room))||'<li class="muted">Chưa có giấy nào.</li>';
+  const s=$('#ttfSyncBox');if(s)s.innerHTML=ttfPendingBtn();
+}
+function ttfModal(p,room){
+  const r=roomById(room),cur=r&&roomPpl(r).find(x=>ttfSame(ttfOwner(x,room),p,room));
+  const mates=cur?roomPpl(r).filter(x=>(!cur||x.i!==cur.i)&&(x.name||x.idNo)).map(x=>ttfOwner(x,room)):[];
+  ttfCtx={p:cur||p,room,mates,i:cur?cur.i:null};
+  openModal(`Giấy tạm trú: ${p.name||p.idNo} · phòng ${room}`,`
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="appick" data-t="ttfcam">Chụp ảnh giấy</button><button type="button" class="btn sm" data-act="appick" data-t="ttffile">Chọn bản scan / ảnh / PDF</button><span id="ttfSyncBox">${ttfPendingBtn()}</span>
+    <input type="file" id="ttfcam" accept="image/*" capture="environment" hidden><input type="file" id="ttffile" accept="image/*,application/pdf,.pdf" multiple hidden></div>
+    ${mates.length?`<fieldset id="ttfAlso" style="border:1px solid var(--line);border-radius:10px;margin:10px 0 0;padding:8px 10px"><legend class="sm muted">Giấy này ghi chung cho cả (tích trước khi chọn tệp)</legend>${mates.map((o,i)=>`<label style="display:inline-flex;gap:6px;margin:2px 14px 2px 0"><input type="checkbox" value="${i}" style="width:auto">${esc(o.name||o.idNo)}</label>`).join('')}</fieldset>`:''}
+    <ul class="list-plain" id="ttfList" style="margin-top:10px"></ul><div id="ttfPrev"></div>
+    ${cur?`<div class="fg" style="margin-top:10px"><label class="f">Tạm trú từ<input type="date" id="ttfFrom" value="${cur.tt1}"></label><label class="f">Tạm trú đến (hạn)<input type="date" id="ttfTo" value="${cur.tt2}"></label></div><p class="muted sm" style="margin:4px 0 0">Ghi ngày theo giấy rồi bấm <b>Lưu ngày</b> để app nhắc khi sắp hết hạn.</p>`:''}`,
+    `<button class="btn" data-act="mclose">Đóng</button>${cur?'<button class="btn primary" data-act="ttfdates">Lưu ngày</button>':''}`,{wide:true});
+  $('#ttfcam').onchange=$('#ttffile').onchange=e=>{const f=Array.from(e.target.files);e.target.value='';ttfAdd(f)};
+  ttfRefresh();
+}
+function ttfDates(){
+  const c=ttfCtx,r=c&&roomById(c.room);if(!r)return;
+  const t=c.i===-1?r.tenant:(r.members||[])[c.i];
+  if(!t||(t.name||'')!==c.p.name)return toast('Danh sách người ở đã thay đổi, hãy mở lại','bad');
+  const a=$('#ttfFrom').value,b=$('#ttfTo').value;if(a&&b&&b<a)return toast('Ngày hết hạn phải sau ngày bắt đầu','bad');
+  t.tt1=a;t.tt2=b;save();closeModal(true);render();toast('Đã lưu ngày tạm trú của '+(c.p.name||c.p.idNo));
+}
+function ttfAllHTML(){
+  const ppl=ttfPeople();
+  return ttfAll().slice().reverse().map(f=>{
+    const found=f.owners.map(o=>ppl.find(x=>ttfSame(o,x.p,x.room))).filter(Boolean);
+    const who=f.owners.map(o=>{const x=ppl.find(y=>ttfSame(o,y.p,y.room));return `${esc(o.name||o.idNo)} (${x?esc(x.room)+(x.old?', đã chuyển đi':''):'không còn khớp'})`}).join(', ');
+    return `<li><span class="grow" style="overflow-wrap:anywhere"><b>${who}</b><br><span class="muted sm">${esc(f.name)} · ${ttfSize(f.size)}</span> ${ttfState(f)}${found.length?'':`<select data-change="ttflink" data-fid="${f.id}" aria-label="Gắn lại cho người khác" style="margin-top:4px"><option value="">– Gắn lại cho… –</option>${ppl.map((x,i)=>`<option value="${i}">${esc(x.room+' · '+(x.p.name||x.p.idNo)+(x.old?' (đã chuyển đi)':''))}</option>`).join('')}</select>`}</span><button type="button" class="btn sm" data-act="ttfview" data-fid="${f.id}">Xem</button><button type="button" class="btn sm ghost" data-act="ttfdel" data-fid="${f.id}" aria-label="Xóa ${esc(f.name)}">${icon('trash',14)}</button></li>`}).join('')||'<li class="muted">Chưa có giấy nào. Bấm “+ Giấy” ở dòng của từng người.</li>';
+}
+function ttfListModal(){
+  ttfCtx=null;
+  openModal('Giấy tạm trú đã lưu',`<div id="ttfSyncBox">${ttfPendingBtn()}</div><ul class="list-plain" id="ttfList" data-all="1">${ttfAllHTML()}</ul><div id="ttfPrev"></div>`,'<button class="btn" data-act="mclose">Đóng</button>',{wide:true});
+}
+function ttfLink(fid,i){const f=ttfAll().find(x=>x.id===fid),x=ttfPeople()[i];if(!f||!x)return;f.owners=[ttfOwner(x.p,x.room)];save();render();ttfRefresh();toast('Đã gắn giấy cho '+(x.p.name||x.p.idNo))}
+
 function addPersonModal(rid){
   cccdJob++;cccdWait=null;
   const opt=r=>{const n=headCount(r);return `<option value="${esc(r.id)}" ${r.id===rid?'selected':''}>${esc(r.id)} · ${r.status!=='occupied'?'Trống':n?n+' người':'chưa có tên'}</option>`};
@@ -2999,7 +3156,7 @@ function showConflict(rem,why){
 async function syncDiag(){
   const o=$('#diagout');if(!o)return;o.textContent='Đang kiểm tra…';
   const L=[],add=(k,v)=>L.push(k+': '+v),fmt=t=>t?new Date(t).toLocaleString('vi-VN'):'-',sh=x=>(x||'').slice(0,6)||'-';
-  add('Phiên bản','v5.51');add('Địa chỉ app',location.origin+location.pathname);
+  add('Phiên bản','v5.52');add('Địa chỉ app',location.origin+location.pathname);
   add('Nơi lưu',CFG.driver||'(chưa kết nối)');add('Trạng thái',Sync.state+(Sync.msg?' – '+Sync.msg:''));
   add('Máy này: rev',DB.rev+' · rev đã đồng bộ '+CFG.syncRev);add('Máy này: pid',sh(DB.pid)+' · pid đã đồng bộ '+sh(CFG.syncPid));
   add('Máy này: sửa lần cuối',fmt(DB.updatedAt)+' · '+Object.keys(DB.months).length+' tháng · '+peopleCount(DB)+' người ở');
@@ -3667,6 +3824,7 @@ document.addEventListener('focusout',e=>{
 document.addEventListener('change',e=>{
   const t=e.target,c=t.dataset.change;
   if(t.dataset&&t.dataset.pin){const id=t.dataset.pin;setPeopleVal(id,t.value);const rc=DB.months[UI.month]&&DB.months[UI.month].recs[id];if(rc)t.value=rc.people||0;if(UI.view==='table'){save();render()}else{refreshCard(id);scheduleSave()}return}
+  if(c==='ttflink'){if(t.value!=='')ttfLink(t.dataset.fid,+t.value);return}
   if(t.dataset.set){const k=t.dataset.set;const v=t.dataset.t==='n'?(parseInt0(t.value)||0):t.value;DB.settings[k]=v;if(k==='bankBin'){const b=BANKS.find(x=>x.bin===v);if(b&&!DB.settings.bankName)DB.settings.bankName=b.name}if(t.dataset.t==='n')t.value=money(v);save();if(k==='bankBin'||k==='qrOn'||k==='qrContent')render();if(k==='propertyName')renderChrome();return}
   if(t.dataset.m&&!t.dataset.room){const m=DB.months[UI.month];if(m.locked&&!/^recon\./.test(t.dataset.m))return;const isNum=t.dataset.money||t.classList.contains('meter');
     const v=t.type==='date'||t.type==='month'?t.value:parseInt0(t.value);
@@ -3755,6 +3913,12 @@ document.addEventListener('click',async e=>{
    case 'unlock':m.locked=false;save();render();toast('Đã mở khóa tháng');break;
    case 'memadd':{const box=$('#memRows');if(box){box.insertAdjacentHTML('beforeend',memRowHTML({}));const l=box.lastElementChild;l.scrollIntoView({block:'nearest'});$('.m-name',l).focus()}break}
    case 'memquick':addPersonModal(id);break;
+   case 'ttfiles':ttfModal({name:el.dataset.name,idNo:el.dataset.idno},id);break;
+   case 'ttfall':ttfListModal();break;
+   case 'ttfview':ttfView(el.dataset.fid);break;
+   case 'ttfdel':ttfRemove(el.dataset.fid);break;
+   case 'ttfsync':ttfSync(true);break;
+   case 'ttfdates':ttfDates();break;
    case 'personadd':addPersonModal('');break;
    case 'aplogin':cccdLogin();break;
    case 'appick':$('#'+el.dataset.t).click();break;

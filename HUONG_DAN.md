@@ -1,3 +1,11 @@
+## 21. v5.52: Đính kèm giấy xác nhận tạm trú
+- Trang **Người ở & tạm trú**: bấm **+ Giấy** ở dòng của từng người (đã có tệp thì nút ghi **Giấy (n)**), rồi **Chụp ảnh giấy** hoặc **Chọn bản scan / ảnh / PDF** (mỗi tệp tối đa 15 MB, ảnh được tự thu nhỏ).
+- Một giấy ghi chung nhiều người: tích tên họ **trước** khi chọn tệp.
+- Nhập **Tạm trú từ / đến** theo giấy rồi bấm **Lưu ngày** để app nhắc hết hạn.
+- Bộ lọc **Chưa có giấy TT** cho biết ai còn thiếu. Nút **Giấy tạm trú (N)** xem toàn bộ tệp, kể cả của người đã chuyển đi.
+- Tệp được lưu trên máy và tải lên Google Drive, thư mục **Quản lý tiền trọ/Giấy tạm trú**. Nếu còn nút **Đăng nhập Google & đồng bộ lên Drive** thì tệp chưa lên Drive, hãy bấm.
+- **Sao lưu JSON không chứa ảnh/PDF**, chỉ chứa danh sách tệp. Bản giữ lâu dài là bản trên Drive.
+
 ## 20. v5.10: Quyết toán khi trả phòng
 - Ở trang **Phòng** bấm **Trả phòng**: hộp thoại giờ là bảng **quyết toán** tự tính lại khi bạn đổi ngày hoặc số liệu.
 - Nhập **Ngày trả phòng**, **số điện cuối**, **số nước cuối** (có sẵn nếu đã nhập tháng này). Tiền phòng và các phí cố định (rác, internet, cáp, an ninh) tính **theo số ngày ở trong tháng** (tính hết ngày trả phòng; nếu khách mới vào trong tháng thì tính từ ngày vào), làm tròn đến nghìn đồng. Bỏ tích ô tính theo ngày nếu muốn tính đủ tháng.
